@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cruci Pass · Prototipo académico</title>
+<meta name="description" content="Prototipo académico no oficial de Cruci Pass para Crucijuegos de Alto Rosario.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>:root{
+  --violet-800:#3B1FB0; --violet-700:#5B35E0; --violet-600:#7A4DFF; --violet-200:#D8CCFF; --violet-100:#ECE6FF; --violet-50:#F5F2FF;
+  --teal-700:#0F5FAE; --teal-600:#1A7FD6; --teal-200:#BFE3FF; --teal-100:#E3F3FF;
+  --coral-700:#A84F00; --coral-500:#F58220; --coral-100:#FFEBD6;
+  --amber-100:#FFF3D6; --amber-700:#7A5300;
+  --ink:#0B0F3A; --muted:#4B4F7A; --line:#DCD8F5; --bg:#F4F2FF; --surface:#FFFFFF;
+  --radius:16px; --radius-sm:10px; --shadow:0 1px 2px rgba(11,15,58,.06),0 6px 20px rgba(11,15,58,.07);
+  --focus:0 0 0 3px #fff,0 0 0 6px #1A7FD6;
+  --font: "Montserrat","Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:80px;scroll-padding-bottom:96px}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{line-height:1.15;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(1.9rem,5.5vw,3.1rem);font-weight:800}
+h2{font-size:clamp(1.45rem,3.6vw,2rem);font-weight:800}
+h3{font-size:1.15rem;font-weight:750}
+p{margin:0 0 .9em}
+a{color:var(--violet-700)}
+a:hover{color:var(--violet-800)}
+:focus-visible{outline:none;box-shadow:var(--focus);border-radius:8px}
+h1:focus,h2:focus{outline:none;box-shadow:none}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;z-index:100}
+.skip:focus{left:8px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.narrow{max-width:760px}
+
+/* Header */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:saturate(1.4) blur(6px)}
+.topbar .wrap{max-width:1300px;display:flex;align-items:center;gap:12px;min-height:62px}
+.brand{white-space:nowrap;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:1.1rem;border:0;background:none;cursor:pointer;padding:6px 4px;font-family:inherit}
+.brand svg{flex:none}
+.tag-academic{font-size:.72rem;font-weight:700;color:var(--amber-700);background:var(--amber-100);border:1px solid #F1D99A;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.topbar .nav-toggle{margin-left:auto;display:none}
+.mainnav{margin-left:auto;display:flex;gap:2px;flex-wrap:nowrap;align-items:center}
+.mainnav a,.mainnav button{font:inherit;font-size:.9rem;font-weight:600;color:var(--ink);text-decoration:none;padding:9px 9px;white-space:nowrap;border-radius:10px;background:none;border:0;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.mainnav a:hover,.mainnav button:hover{background:var(--violet-50)}
+.mainnav a[aria-current="page"]{background:var(--violet-100);color:var(--violet-800)}
+.mainnav .nav-demo{color:var(--teal-700)}
+@media (max-width:1180px){
+  .topbar .nav-toggle{display:inline-flex}
+  .mainnav{display:none;position:absolute;top:62px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:8px 12px 14px;box-shadow:var(--shadow)}
+  .mainnav.open{display:flex}
+  .mainnav a,.mainnav button{justify-content:flex-start}
+}
+@media (max-width:400px){ .tag-academic{white-space:normal!important;line-height:1.15;max-width:104px;text-align:center} }
+@media (max-width:480px){ .nav-toggle .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)} .topbar .nav-toggle{padding:8px 10px} .tag-academic{font-size:.62rem;padding:2px 6px} .topbar .wrap{gap:8px;padding:0 12px} .brand{font-size:1rem} }
+
+/* Buttons */
+.btn{font:inherit;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:2px solid transparent;cursor:pointer;text-decoration:none;line-height:1.2;text-align:center}
+.btn.primary{background:var(--violet-600);color:#fff}
+.btn.primary:hover{background:var(--violet-700)}
+.btn.secondary{background:#fff;color:var(--violet-700);border-color:var(--violet-200)}
+.btn.secondary:hover{border-color:var(--violet-600);background:var(--violet-50)}
+.btn.teal{background:var(--teal-600);color:#fff}
+.btn.teal:hover{background:var(--teal-700)}
+.btn.coral{background:var(--coral-500);color:#2A0E08}
+.btn.coral:hover{background:#E06F0F}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:var(--violet-50)}
+.btn.danger{background:#fff;color:var(--coral-700);border-color:#F7C99A}
+.btn.danger:hover{background:var(--coral-100)}
+.btn.lg{min-height:56px;padding:14px 24px;font-size:1.08rem}
+.btn.sm{min-height:44px;padding:8px 12px;font-size:.92rem}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.linkbtn{font:inherit;background:none;border:0;color:var(--violet-700);text-decoration:underline;cursor:pointer;padding:8px 2px;min-height:44px}
+
+/* Layout pieces */
+section.block{padding:56px 0}
+section.block.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.78rem;font-weight:800;color:var(--teal-700);margin-bottom:.6em}
+.lead{font-size:1.12rem;color:var(--muted);max-width:60ch}
+.micro{font-size:.9rem;color:var(--muted)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none}
+.card.tint{background:var(--violet-50);border-color:var(--violet-100)}
+.card.teal{background:var(--teal-100);border-color:var(--teal-200)}
+.card.coral{background:var(--coral-100);border-color:#FBD5AE}
+.card h3{margin-bottom:.35em}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--violet-100);color:var(--violet-800);white-space:normal;max-width:100%}
+.pill.teal{background:var(--teal-100);color:var(--teal-700)}
+.pill.coral{background:var(--coral-100);color:var(--coral-700)}
+.pill.amber{background:var(--amber-100);color:var(--amber-700)}
+.pill.gray{background:#ECEEF8;color:#454B72}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:.4em 0 .8em}
+.demo-flag{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;color:var(--amber-700);background:var(--amber-100);border:1px dashed #D9B45A;padding:4px 10px;border-radius:8px}
+.fict{display:inline-block;font-size:.74rem;font-weight:700;color:var(--amber-700);background:var(--amber-100);padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:middle}
+.notice{border-left:4px solid var(--teal-600);background:var(--teal-100);padding:12px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:.95rem}
+.notice.warn{border-color:#D99A00;background:var(--amber-100)}
+.notice.coral{border-color:var(--coral-500);background:var(--coral-100)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:24px 0}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.checks{padding-left:0;list-style:none}
+ul.checks li{padding-left:28px;position:relative;margin:.35em 0}
+ul.checks li::before{content:"";position:absolute;left:4px;top:.45em;width:12px;height:7px;border-left:3px solid var(--teal-600);border-bottom:3px solid var(--teal-600);transform:rotate(-45deg)}
+ul.crosses li::before{border:0;width:12px;height:3px;background:var(--coral-500);transform:none;top:.75em}
+
+/* Hero */
+.hero{padding:48px 0 40px;background:radial-gradient(1200px 400px at 85% -10%,var(--teal-100),transparent 60%),radial-gradient(900px 500px at -10% 10%,var(--violet-100),transparent 60%)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:center}
+@media (max-width:820px){.hero-grid{grid-template-columns:1fr}.hero-art{max-width:280px}}
+.hero h1{color:var(--violet-800)}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 10px}
+.hero-art svg{width:100%;height:auto;display:block}
+
+.steps-how{counter-reset:how}
+.steps-how .card{position:relative;padding-top:52px}
+.steps-how .card::before{counter-increment:how;content:counter(how);position:absolute;top:16px;left:20px;width:30px;height:30px;border-radius:50%;background:var(--violet-600);color:#fff;font-weight:800;display:grid;place-items:center}
+
+.theme-card{display:flex;flex-direction:column;gap:6px}
+.theme-card .icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--violet-100);color:var(--violet-700)}
+.theme-card.cruci{background:#0A1090;color:#fff;border-color:#0A1090}
+.theme-card.cruci p{color:#D6DAFA}
+.theme-card.cruci .icon{background:#1623A8;color:var(--teal-200)}
+
+/* Two paths demo */
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:600px){.paths{grid-template-columns:1fr}}
+.path-btn{font:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:16px;cursor:pointer;min-height:56px;color:var(--ink)}
+.path-btn:hover{border-color:var(--violet-600)}
+.path-btn[aria-pressed="true"]{border-color:var(--violet-600);background:var(--violet-50)}
+.path-btn .k{font-weight:800;color:var(--violet-700);display:block;font-size:.85rem;margin-bottom:4px}
+
+/* Compare columns */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:700px){.vs{grid-template-columns:1fr}}
+
+/* FAQ */
+details.faq{background:#fff;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+details.faq summary{cursor:pointer;padding:16px 18px;font-weight:700;list-style:none;min-height:44px}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";float:right;font-weight:800;color:var(--violet-600)}
+details.faq[open] summary::after{content:"–"}
+details.faq > div{padding:0 18px 16px;color:var(--muted)}
+
+/* Views (app screens) */
+.view{padding:28px 0 64px}
+.view-head{margin-bottom:18px}
+.crumb{font-size:.88rem;color:var(--muted);margin-bottom:6px}
+.progress{height:8px;background:var(--violet-100);border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--violet-600),var(--teal-600));border-radius:99px}
+
+/* Options/choices */
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:800;font-size:1.25rem;margin-bottom:6px;padding:0}
+.choices{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));margin-top:10px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.choice label{display:flex;flex-direction:column;gap:2px;min-height:56px;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;font-weight:700}
+.choice label small{font-weight:500;color:var(--muted);font-size:.88rem}
+.choice input:checked + label{border-color:var(--violet-600);background:var(--violet-50);box-shadow:inset 0 0 0 1px var(--violet-600)}
+.choice input:focus-visible + label{box-shadow:var(--focus)}
+.counter-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.counter{display:flex;align-items:center;gap:6px}
+.counter button{width:44px;height:44px;border-radius:12px;border:2px solid var(--violet-200);background:#fff;font-size:1.3rem;font-weight:800;color:var(--violet-700);cursor:pointer}
+.counter button:hover{border-color:var(--violet-600)}
+.counter output{min-width:30px;text-align:center;font-weight:800;font-size:1.15rem}
+.wizard-nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+/* Package cards */
+.pkg{display:flex;flex-direction:column;gap:8px;position:relative}
+.pkg.suggested{border:2px solid var(--teal-600)}
+.pkg .price{font-size:1.6rem;font-weight:800;color:var(--violet-800)}
+.pkg ul{margin:.2em 0 .6em;padding-left:1.1em}
+.pkg .ribbon{position:absolute;top:-12px;left:16px}
+
+/* Guide */
+.guide-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
+.emblems{display:flex;gap:8px;flex-wrap:wrap}
+.emblem{display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:999px;border:2px dashed var(--violet-200);font-size:.85rem;font-weight:700;color:var(--muted);background:#fff}
+.emblem .dot{width:26px;height:26px;border-radius:50%;background:var(--violet-100);display:grid;place-items:center}
+.emblem.got{border-style:solid;border-color:var(--teal-600);color:var(--teal-700);background:var(--teal-100)}
+.emblem.got .dot{background:var(--teal-600);color:#fff}
+.story{background:linear-gradient(135deg,var(--violet-700),#0A1090);color:#fff;border-radius:var(--radius);padding:20px 22px;margin:16px 0}
+.story p{margin:0}
+.story .k{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--teal-200);margin-bottom:6px;display:block}
+.option-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:720px){.option-grid{grid-template-columns:1fr}}
+.opt{display:flex;flex-direction:column;gap:6px}
+.opt .letter{width:34px;height:34px;border-radius:10px;background:var(--violet-600);color:#fff;display:grid;place-items:center;font-weight:800}
+.opt .opt-head{display:flex;gap:10px;align-items:center}
+.opt .flavor{font-style:italic;color:var(--violet-700)}
+.opt .why{font-size:.92rem;color:var(--muted)}
+.opt .actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem;color:var(--muted)}
+.guide-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.others{margin-top:14px}
+.others li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.helpbar{position:sticky;bottom:0;z-index:30;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 0}
+.helpbar .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.facilitator{border:2px dashed #D9B45A;background:#FFFBEF;border-radius:var(--radius);padding:16px;margin-top:14px}
+.facilitator h3{font-size:1rem;color:var(--amber-700)}
+
+/* Riddle */
+.riddle-opts{display:grid;gap:10px;margin:12px 0}
+
+/* Status timeline */
+.timeline{list-style:none;padding:0;margin:14px 0;display:grid;gap:0}
+.timeline li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;color:var(--muted)}
+.timeline li .b{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);background:#fff;flex:none;margin-top:2px}
+.timeline li.done{color:var(--ink)}
+.timeline li.done .b{border-color:var(--teal-600);background:var(--teal-600)}
+.timeline li.now{color:var(--ink);font-weight:700}
+.timeline li.now .b{border-color:var(--violet-600);background:var(--violet-100)}
+
+/* Staff panel */
+body.staff-mode{background:#F2F4F7}
+.staff-banner{background:#1F2733;color:#fff;padding:14px 0}
+.staff-banner strong{color:#FFD58A}
+.req{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
+@media (max-width:640px){.req{grid-template-columns:1fr}}
+.req dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 0;font-size:.95rem}
+.req dt{color:var(--muted)}
+.req dd{margin:0;font-weight:600}
+
+/* Table-ish */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:600}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-size:1.25rem;font-weight:800;border-top:2px solid var(--ink);padding-top:10px;margin-top:10px}
+
+/* Message preview */
+.msg-preview{background:#ECE5DD;border-radius:14px;padding:14px;max-width:420px}
+.bubble{background:#fff;border-radius:10px;padding:10px 12px;font-size:.93rem;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.mail-preview{border:1px solid var(--line);border-radius:12px;background:#fff;max-width:520px;font-size:.93rem}
+.mail-preview .h{border-bottom:1px solid var(--line);padding:10px 14px;color:var(--muted)}
+.mail-preview .bd{padding:12px 14px}
+
+/* Stars */
+.stars{display:flex;gap:6px;flex-wrap:wrap}
+.stars .choice label{min-height:48px;min-width:56px;align-items:center;justify-content:center}
+
+/* Benefit code */
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.3rem;font-weight:800;letter-spacing:.06em;background:#fff;border:2px dashed var(--coral-500);border-radius:12px;padding:12px 16px;display:inline-block}
+
+/* Cruci */
+.cruci-wrap{background:#050A33;color:#fff}
+.cruci-wrap .card{background:#0A1590;border-color:#2B35C8;color:#fff;box-shadow:none}
+.cruci-wrap .card p,.cruci-wrap .lead,.cruci-wrap .micro{color:#D6DAFA}
+.cruci-wrap .eyebrow{color:var(--teal-200)}
+.cruci-wrap h1,.cruci-wrap h2{color:#fff}
+.cruci-wrap .notice{background:#0A1590;color:#E8EAFD;border-color:var(--teal-200)}
+.cruci-wrap .notice.warn{border-color:#E9B949}
+.cruci-wrap .btn.secondary{background:transparent;color:#fff;border-color:#6C79E0}
+.cruci-wrap .btn.secondary:hover{background:#0D1AA0}
+.cruci-wrap .pill{background:#1623A8;color:#DDE1FC}
+.cruci-wrap .pill.teal{background:#0B2F7A;color:#BFE3FF}
+.cruci-wrap .choice label{background:#0A1590;border-color:#2B35C8;color:#fff}
+.cruci-wrap .choice label small{color:#C6CCF6}
+.cruci-wrap .choice input:checked + label{border-color:var(--teal-200);background:#0D1AA0;box-shadow:inset 0 0 0 1px var(--teal-200)}
+.cabinet{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px}
+.drawer{position:relative}
+.drawer input{position:absolute;opacity:0}
+.drawer label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;border-radius:12px;border:2px solid #3A48D0;background:#0A1590;cursor:pointer;font-weight:800;color:#fff}
+.drawer label small{font-weight:600;color:#CCD2F8}
+.drawer label .sw{width:28px;height:6px;border-radius:4px;margin-top:4px}
+.drawer input:checked + label{border-color:var(--teal-200);box-shadow:inset 0 0 0 2px var(--teal-200)}
+.drawer input:focus-visible + label{box-shadow:var(--focus)}
+.role-tag{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--teal-200)}
+
+/* Modal */
+.modal-back{position:fixed;inset:0;background:rgba(4,7,40,.55);display:grid;place-items:center;z-index:80;padding:16px}
+.modal{background:#fff;border-radius:18px;max-width:520px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:90vh;overflow:auto}
+.modal h2{font-size:1.35rem}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:90;max-width:92vw;box-shadow:var(--shadow);font-weight:600}
+
+/* Footer */
+footer.site{background:#050A33;color:#D6DAFA;padding:36px 0 90px;font-size:.92rem}
+footer.site a{color:#BFE3FF}
+footer.site h2{font-size:1rem;color:#fff}
+
+/* Events table */
+table.events{width:100%;border-collapse:collapse;font-size:.92rem;background:#fff}
+table.events th,table.events td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.events th{background:var(--violet-50)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
+.empty{border:2px dashed var(--line);border-radius:var(--radius);padding:22px;text-align:center;background:#fff}
+textarea,select,input[type=text],input[type=email]{font:inherit;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;min-height:48px;color:var(--ink)}
+textarea:focus-visible,select:focus-visible,input:focus-visible{border-color:var(--teal-600)}
+label.field{display:block;font-weight:700;margin:12px 0 6px}
+.checkline{display:flex;gap:10px;align-items:flex-start;padding:10px 0}
+.checkline input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--violet-600)}
+.hide{display:none!important}
+
+@media (max-width:600px){.emblem{font-size:.78rem;padding:4px 8px 4px 4px}.emblem .dot{width:22px;height:22px}}
+[data-autofocus]:focus{outline:none}
+.kv dd,.req dd{overflow-wrap:anywhere;min-width:0}
+.card{min-width:0}
+
+/* ===== Estética Crucijuegos (violeta, azul rey, celeste y naranja) ===== */
+body{font-weight:500}
+h1,h2{text-transform:uppercase;letter-spacing:.01em;font-weight:800}
+h1{font-size:clamp(1.7rem,5vw,2.8rem)} h2{font-size:clamp(1.3rem,3.4vw,1.8rem)}
+.hero h1,.eyebrow{color:var(--violet-600)}
+.hero h1{background:linear-gradient(90deg,#7A4DFF,#3B1FB0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{font-weight:800}
+/* barra superior en píldora violeta */
+.topbar{background:transparent;border:0;backdrop-filter:none;padding:10px 12px 0}
+.topbar .wrap{background:linear-gradient(90deg,#8A5CFF,#5B35E0);border-radius:999px;padding:0 18px;min-height:58px;box-shadow:0 8px 24px rgba(91,53,224,.35);border:2px solid rgba(255,255,255,.4)}
+.brand{color:#FFA22E;font-weight:900;font-size:1.25rem;text-shadow:0 2px 0 rgba(5,10,51,.5)}
+.mainnav a,.mainnav button{color:#fff;font-weight:700;font-size:.82rem;text-transform:uppercase;border-radius:999px}
+.mainnav .nav-demo{color:#D6E9FF}
+.mainnav a:hover,.mainnav button:hover{background:rgba(255,255,255,.2)}
+.mainnav a[aria-current="page"]{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.topbar .nav-toggle{color:#fff;border-color:rgba(255,255,255,.7)}
+.tag-academic{background:#fff}
+@media (max-width:1180px){
+  .mainnav{top:76px;left:12px;right:12px;border-radius:22px;border:1px solid var(--line)}
+  .mainnav a,.mainnav button{color:var(--ink)}
+  .mainnav .nav-demo{color:var(--teal-700)}
+  .mainnav a:hover,.mainnav button:hover{background:var(--violet-50)}
+  .mainnav a[aria-current="page"]{background:var(--violet-100);color:var(--violet-800);box-shadow:none}
+}
+/* botones redondeados, estilo Crucijuegos */
+.btn{border-radius:999px;font-weight:800;letter-spacing:.01em;text-transform:uppercase;font-size:.88rem}
+.btn.primary{background:linear-gradient(90deg,#8A5CFF,#6B3FF0);box-shadow:0 6px 16px rgba(122,77,255,.35)}
+.btn.primary:hover{background:linear-gradient(90deg,#7A4DFF,#5B35E0)}
+.btn.teal{background:linear-gradient(90deg,#3FA9FF,#1A7FD6);box-shadow:0 6px 16px rgba(26,127,214,.3)}
+.btn.coral{background:linear-gradient(90deg,#FFA22E,#F58220);box-shadow:0 6px 16px rgba(245,130,32,.35)}
+.btn.secondary{border-color:var(--violet-600)}
+.btn.sm{font-size:.8rem}
+.card{border-radius:22px}
+.modal{border-radius:24px}
+.counter button{border-radius:999px}
+.story{background:linear-gradient(135deg,#7A4DFF,#0A1090)}
+section.block.alt{background:linear-gradient(180deg,#FFFFFF,#F1EEFF)}
+footer.site{border-top:4px solid #F58220}
+.progress>span{background:linear-gradient(90deg,#7A4DFF,#3FA9FF)}
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Saltar al contenido</a>
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <button class="brand" type="button" data-go="" aria-label="Cruci Pass, ir al inicio">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#0A1090"/><path d="M9 25c3-8 6-10 8-10s5 2 8-6" stroke="#BFE3FF" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M17 15c-1 4 0 7 3 10" stroke="#F58220" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="17" cy="15" r="3" fill="#fff"/></svg>
+      <span>Cruci Pass</span>
+    </button>
+    <span class="tag-academic" title="Este prototipo no pertenece a Crucijuegos ni a Alto Rosario">Proyecto académico no oficial</span>
+    <button class="btn ghost sm nav-toggle" type="button" aria-expanded="false" aria-controls="mainnav" id="navToggle" aria-label="Menú"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="t">Menú</span></button>
+    <nav class="mainnav" id="mainnav" aria-label="Principal">
+      <a href="#/armar" data-nav="armar">Armar aventura</a>
+      <a href="#/codigo-cruci" data-nav="codigo-cruci">Código Cruci</a>
+      <a href="#/perfil" data-nav="perfil">Mi Cruci Pass</a>
+      <a href="#/local" data-nav="local">Estoy en el local</a>
+      <a href="#/personal" data-nav="personal" class="nav-demo">Personal (demo)</a>
+      <a href="#/eventos" data-nav="eventos" class="nav-demo">Eventos (demo)</a>
+      <button type="button" data-action="reset-demo" class="nav-demo">Reiniciar demo</button>
+    </nav>
+  </div>
+</header>
+<main id="app" tabindex="-1"></main>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<div id="modal-root"></div>
+<script>/* Cruci Pass — datos de demostración.
+   Todo lo que figura acá es ficticio o ilustrativo, salvo los nombres de atracciones
+   tomados de fuentes públicas (ver "source"). Precios, duraciones, sectores,
+   elegibilidad y estados NO son datos oficiales. */
+window.FP_DATA = (function () {
+  const RANGES = [
+    { id: 'm6', label: 'Menores de 6' },
+    { id: 'r6', label: '6 a 9 años' },
+    { id: 'r10', label: '10 a 12 años' },
+    { id: 'r13', label: '13 a 14 años' },
+    { id: 'r15', label: '15 a 18 años' },
+    { id: 'ad', label: 'Personas adultas' }
+  ];
+
+  const INTERESTS = [
+    { id: 'velocidad', label: 'Velocidad', hint: 'Carreras y desafíos rápidos' },
+    { id: 'movimiento', label: 'Movimiento', hint: 'Trepar, saltar, deslizarse' },
+    { id: 'ingenio', label: 'Ingenio', hint: 'Habilidad, puntería, acertijos' },
+    { id: 'exploracion', label: 'Exploración', hint: 'Descubrir y mirar con atención' },
+    { id: 'combinacion', label: 'Combinación', hint: 'Un poco de todo' }
+  ];
+  const CAT_LABEL = { velocidad: 'velocidad', movimiento: 'movimiento', ingenio: 'ingenio', exploracion: 'exploración' };
+
+  const TIMES = [
+    { id: 'corto', label: 'Hasta 1 hora' },
+    { id: 'medio', label: 'Entre 1 y 2 horas' },
+    { id: 'largo', label: 'Más de 2 horas' },
+    { id: 'ns', label: 'No sé todavía' }
+  ];
+  const BUDGETS = [
+    { id: 'acotado', label: 'Acotado', hint: 'Prefieren algo contenido' },
+    { id: 'intermedio', label: 'Intermedio', hint: 'Un punto medio' },
+    { id: 'flexible', label: 'Flexible', hint: 'Están abiertos a más' },
+    { id: 'ns', label: 'No sé todavía', hint: 'Lo decidimos al ver los paquetes' }
+  ];
+
+  const PACKAGES = [
+    {
+      id: 'corta', name: 'Aventura corta', price: 12000, duration: 'Aprox. 50–60 min (ilustrativo)',
+      stages: '3 etapas: 2 juegos + 1 acertijo',
+      summary: 'Para una salida acotada. Incluye las actividades marcadas como “corta”.'
+    },
+    {
+      id: 'completa', name: 'Aventura completa', price: 19500, duration: 'Aprox. 80–100 min (ilustrativo)',
+      stages: '3 etapas: 2 juegos + 1 acertijo, con más opciones',
+      summary: 'Más variedad por etapa: suma realidad virtual, ValoArena y carreras de motos.'
+    }
+  ];
+
+  // steps: en qué etapas puede aparecer (0 = primera, 1 = segunda). La tercera es siempre un acertijo.
+  const ACTIVITIES = [
+    {
+      id: 'autos', name: 'Carreras de autos', cat: 'velocidad', origin: 'documentada',
+      source: 'Guía local (disfrutarosario.com)', status: 'disponible', dur: 10, extra: 2500,
+      zone: 'Sector de demostración A', packages: ['corta', 'completa'], steps: [0, 1],
+      elig: { m6: false, r6: true, r10: true, r13: true, r15: true, ad: true },
+      desc: 'Juego de carreras para correr entre ustedes.',
+      pending: 'Edad, altura mínima y acompañamiento: a confirmar con el local.'
+    },
+    {
+      id: 'motos', name: 'Carreras de motos', cat: 'velocidad', origin: 'documentada',
+      source: 'Guía local (disfrutarosario.com)', status: 'disponible', dur: 10, extra: 2500,
+      zone: 'Sector de demostración A', packages: ['completa'], steps: [0, 1],
+      elig: { m6: false, r6: false, r10: true, r13: true, r15: true, ad: true },
+      desc: 'Otra forma de correr: carreras en moto.',
+      pending: 'Edad y altura mínima: a confirmar con el local.'
+    },
+    {
+      id: 'cohete', name: 'Cohete con toboganes', cat: 'movimiento', origin: 'documentada',
+      source: 'Notas de apertura 2025 (puntobiz.com.ar)', status: 'disponible', dur: 15, extra: 3000,
+      zone: 'Sector de demostración B', packages: ['corta', 'completa'], steps: [0, 1],
+      elig: { m6: true, r6: true, r10: true, r13: false, r15: false, ad: false },
+      desc: 'Estructura para trepar y deslizarse.',
+      note: 'Pensado para chicos; en la demo las personas adultas acompañan.',
+      pending: 'Edades, altura y acompañamiento: a confirmar con el local.'
+    },
+    {
+      id: 'pelotero', name: 'Pelotero espacial', cat: 'movimiento', origin: 'documentada',
+      source: 'Sitio de Alto Rosario', status: 'no_disponible', dur: 20, extra: 3000,
+      zone: 'Sector de demostración B', packages: ['corta', 'completa'], steps: [0, 1],
+      elig: { m6: true, r6: true, r10: true, r13: false, r15: false, ad: false },
+      desc: 'Pelotero con estética espacial.',
+      unavailableReason: 'No disponible en el escenario de demostración (estado simulado para mostrar este caso).',
+      pending: 'Edades y condiciones: a confirmar con el local.'
+    },
+    {
+      id: 'valo', name: 'ValoArena', cat: 'movimiento', origin: 'documentada',
+      source: 'Notas de apertura 2025 (puntobiz.com.ar)', status: 'disponible', dur: 20, extra: 4500,
+      zone: 'Sector de demostración C', packages: ['completa'], steps: [0, 1],
+      elig: { m6: false, r6: false, r10: true, r13: true, r15: true, ad: true },
+      desc: 'Espacio nombrado en las notas de apertura. La dinámica exacta se confirma con el local; en la demo se clasifica como movimiento de forma ilustrativa.',
+      pending: 'Dinámica, edades y condiciones: a confirmar con el local.'
+    },
+    {
+      id: 'vr', name: 'Realidad virtual', cat: 'exploracion', origin: 'documentada',
+      source: 'Sitio de Alto Rosario', status: 'disponible', dur: 10, extra: 4000,
+      zone: 'Sector de demostración C', packages: ['completa'], steps: [1],
+      elig: { m6: false, r6: false, r10: true, r13: true, r15: true, ad: true },
+      desc: 'Experiencia inmersiva con visor.',
+      pending: 'Edad mínima y condiciones de uso: a confirmar con el local.'
+    },
+    {
+      id: 'electronicos', name: 'Juegos electrónicos de habilidad', cat: 'ingenio', origin: 'documentada',
+      source: 'Sitio de Alto Rosario', status: 'disponible', dur: 15, extra: 2000,
+      zone: 'Sector de demostración A', packages: ['corta', 'completa'], steps: [1],
+      elig: { m6: true, r6: true, r10: true, r13: true, r15: true, ad: true },
+      desc: 'Juegos de puntería y habilidad para turnarse.',
+      pending: 'Condiciones por juego: a confirmar con el local.'
+    },
+    {
+      id: 'pistas', name: 'Búsqueda de pistas en la guía', cat: 'exploracion', origin: 'propuesta',
+      source: 'Contenido nuevo propuesto por el Grupo 5', status: 'disponible', dur: 15, extra: 0,
+      zone: 'Sector de demostración B', packages: ['corta', 'completa'], steps: [1],
+      elig: { m6: true, r6: true, r10: true, r13: true, r15: true, ad: true },
+      desc: 'Pistas del relato que aparecen en la app mientras recorren el sector. No usa máquinas.',
+      pending: 'Contenido propuesto; no existe hoy en el local.'
+    }
+  ];
+
+  const RIDDLES = [
+    {
+      id: 'r-orden', name: 'Acertijo de las tres puertas', kind: 'Lógica de orden', dur: 5,
+      q: 'Hay tres puertas en fila: roja, azul y verde. La azul no está en ninguna punta. La roja está a la izquierda de la verde. ¿En qué orden están, de izquierda a derecha?',
+      options: ['Roja – Azul – Verde', 'Verde – Azul – Roja', 'Azul – Roja – Verde'], answer: 0,
+      hints: ['Si la azul no está en las puntas, ¿en qué lugar tiene que estar?', 'Con la azul en el medio, solo falta decidir cuál va a la izquierda: la roja tiene que estar antes que la verde.'],
+      explain: 'La azul va en el medio, y como la roja está a la izquierda de la verde, el orden es Roja – Azul – Verde.'
+    },
+    {
+      id: 'r-palabra', name: 'Acertijo de la palabra escondida', kind: 'Palabras', dur: 5,
+      q: 'Tengo cuatro letras, empiezo con M y termino con A. En el medio guardo una A y una P. Quien explora me usa para no perderse. ¿Qué soy?',
+      options: ['MESA', 'MAPA', 'MAGA'], answer: 1,
+      hints: ['La segunda letra es una A y la tercera una P.', 'Se despliega y muestra caminos.'],
+      explain: 'M-A-P-A: un mapa, que sirve para no perderse.'
+    }
+  ];
+
+  const THEMES = {
+    reino: {
+      name: 'Reino encantado', tag: 'Fantasía, princesas, dragones y magia. Para cualquiera que quiera vivirla.',
+      mission: 'Recuperar los tres emblemas del reino',
+      intro: 'Una tormenta mágica dispersó los tres emblemas del reino. El dragón guardián necesita ayuda para recuperarlos. ¿Por dónde empiezan?',
+      items: ['Emblema del Viento', 'Emblema del Bosque', 'Emblema de la Llave'],
+      after: {
+        velocidad: 'El viento de la carrera despertó al dragón, que ahora les señala el camino desde el aire.',
+        movimiento: 'Desde lo alto de la torre vieron brillar el siguiente emblema del otro lado del reino.',
+        exploracion: 'Entre luces y caminos nuevos encontraron un mapa encantado.',
+        ingenio: 'El mago de las pruebas, impresionado, les dejó una pista escrita en el aire.'
+      },
+      next1: 'El segundo emblema espera. Elijan cómo seguir.',
+      finale: 'El último emblema está detrás de una puerta con un candado mágico: se abre solo si resuelven juntos el acertijo.',
+      flavor: {
+        velocidad: 'En el relato: Camino del Dragón, una carrera a toda velocidad.',
+        movimiento: 'En el relato: Torre de las Hadas, para trepar y deslizarse.',
+        exploracion: 'En el relato: Bosque de los Espejos, para mirar con atención.',
+        ingenio: 'En el relato: Prueba del Mago, de habilidad y puntería.'
+      },
+      badge: 'Guardianes del Reino'
+    },
+    tesoro: {
+      name: 'Exploradores del tesoro', tag: 'Mapas, pistas y descubrimientos.',
+      mission: 'Encontrar el cofre del capitán',
+      intro: 'Un viejo mapa quedó partido en pedazos. Cada etapa les devuelve una parte del camino hacia el cofre.',
+      items: ['Pedazo de mapa', 'Brújula dorada', 'Llave del cofre'],
+      after: {
+        velocidad: 'Llegaron primero al muelle y encontraron una marca que completa el mapa.',
+        movimiento: 'Desde el mástil vieron una isla marcada con una cruz.',
+        exploracion: 'Siguiendo huellas encontraron una brújula enterrada.',
+        ingenio: 'Descifraron un símbolo pintado en una piedra.'
+      },
+      next1: 'Falta la segunda parte del camino. ¿Cómo siguen?',
+      finale: 'El cofre tiene una cerradura con un acertijo. Resuélvanlo juntos para abrirlo.',
+      flavor: {
+        velocidad: 'En el relato: carrera hasta el muelle.',
+        movimiento: 'En el relato: escalada al mástil.',
+        exploracion: 'En el relato: rastreo de huellas.',
+        ingenio: 'En el relato: el desafío del símbolo escondido.'
+      },
+      badge: 'Exploradores del tesoro'
+    },
+    espacio: {
+      name: 'Espacio y robots', tag: 'Naves, planetas y robots que ayudan.',
+      mission: 'Preparar la nave para el despegue',
+      intro: 'La nave de la tripulación necesita tres piezas para despegar. Los robots de la base les van dando pistas.',
+      items: ['Chip de navegación', 'Batería solar', 'Código de despegue'],
+      after: {
+        velocidad: 'La prueba de velocidad cargó la batería de los propulsores.',
+        movimiento: 'En el entrenamiento de gravedad cero encontraron una batería flotando.',
+        exploracion: 'El escáner detectó una señal desde otro planeta.',
+        ingenio: 'Un robot reparado les pasó una coordenada.'
+      },
+      next1: 'La nave todavía no arranca. Elijan la próxima misión.',
+      finale: 'La computadora de a bordo pide un código. Solo lo descubren si piensan juntos.',
+      flavor: {
+        velocidad: 'En el relato: prueba de propulsión.',
+        movimiento: 'En el relato: entrenamiento en gravedad cero.',
+        exploracion: 'En el relato: misión con escáner.',
+        ingenio: 'En el relato: reparación de robots.'
+      },
+      badge: 'Tripulación lista'
+    },
+    detectives: {
+      name: 'Agencia de detectives', tag: 'Investigar, observar y unir pistas.',
+      mission: 'Resolver el caso del trofeo perdido',
+      intro: 'El trofeo del club desapareció de la vitrina. La agencia necesita investigadores para seguir tres pistas.',
+      items: ['Primera pista', 'Testimonio clave', 'Prueba final'],
+      after: {
+        velocidad: 'Siguieron una pista a toda velocidad y anotaron un dato importante.',
+        movimiento: 'Revisaron cada rincón y encontraron una huella.',
+        exploracion: 'Observando con lupa notaron un detalle que nadie había visto.',
+        ingenio: 'Unieron dos datos y descubrieron una contradicción.'
+      },
+      next1: 'El caso avanza. ¿Qué pista siguen ahora?',
+      finale: 'La prueba final está en una caja con un acertijo. Resuélvanlo en equipo para cerrar el caso.',
+      flavor: {
+        velocidad: 'En el relato: seguir la pista a toda velocidad.',
+        movimiento: 'En el relato: rastrillaje del lugar.',
+        exploracion: 'En el relato: observación con lupa.',
+        ingenio: 'En el relato: cruce de datos.'
+      },
+      badge: 'Agencia de detectives'
+    },
+    libre: {
+      name: 'Modo libre', tag: 'Recomendaciones sin historia.',
+      mission: 'Recorrido sin relato',
+      intro: 'Modo libre: sin historia. En cada etapa les mostramos dos opciones y ustedes eligen.',
+      items: ['Etapa 1', 'Etapa 2', 'Etapa 3'],
+      after: {
+        velocidad: 'Listo el momento de velocidad.',
+        movimiento: 'Listo el momento de movimiento.',
+        exploracion: 'Listo el momento de exploración.',
+        ingenio: 'Listo el momento de ingenio.'
+      },
+      next1: 'Para variar el ritmo, estas son las opciones de la segunda etapa.',
+      finale: 'Para cerrar, un acertijo corto para resolver juntos.',
+      flavor: {},
+      badge: 'Recorrido completo'
+    }
+  };
+
+  const HELP_SECTORS = ['Sector de demostración A', 'Sector de demostración B', 'Sector de demostración C', 'Sector de demostración D (ingreso)'];
+  const HELP_REASONS = [
+    'Una actividad no funciona o no está disponible',
+    'Duda sobre edades o condiciones de un juego',
+    'Duda sobre el paquete o la compra',
+    'Necesitamos orientación en el lugar',
+    'Otro motivo'
+  ];
+  const HELP_STATUS = {
+    pendiente: { label: 'Recibida · pendiente', tone: 'warn' },
+    asignada: { label: 'Asignada', tone: 'info' },
+    en_atencion: { label: 'En atención', tone: 'info' },
+    resuelta: { label: 'Resuelta', tone: 'ok' },
+    cancelada: { label: 'Cancelada', tone: 'muted' }
+  };
+
+  const BENEFIT_CATS = [
+    { id: 'comer', label: 'Comer' },
+    { id: 'merendar', label: 'Merendar' },
+    { id: 'casa', label: 'Seguir jugando en casa' },
+    { id: 'definir', label: 'Rubro a definir' }
+  ];
+  const BENEFITS = [
+    { id: 'b-mcd', cat: 'comer', partner: "McDonald's", text: 'Beneficio de muestra para el grupo después de la aventura.' },
+    { id: 'b-her', cat: 'merendar', partner: 'Heroica', text: 'Beneficio de muestra para la merienda.' },
+    { id: 'b-sbx', cat: 'merendar', partner: 'Starbucks', text: 'Beneficio de muestra en una bebida.' },
+    { id: 'b-hav', cat: 'merendar', partner: 'Havanna', text: 'Beneficio de muestra para la merienda.' },
+    { id: 'b-casa', cat: 'casa', partner: 'Cruci Pass (contenido propuesto)', text: 'Desafío imprimible de su temática para seguir jugando en casa.' },
+    { id: 'b-cha', cat: 'definir', partner: 'Charco', text: 'Rubro y tipo de beneficio a definir con el comercio.' }
+  ];
+
+  const CRUCI_CASE = {
+    title: 'El archivo perdido',
+    intro: 'En la oficina de la Agencia Cruci (ficticia) desapareció la carpeta “Proyecto Faro”. Nadie salió con ella: está escondida en uno de los seis cajones del archivero. El equipo tiene que descubrir en cuál.',
+    drawers: [
+      { n: 1, color: 'Azul', row: 'arriba' }, { n: 2, color: 'Rojo', row: 'arriba' }, { n: 3, color: 'Verde', row: 'arriba' },
+      { n: 4, color: 'Amarillo', row: 'abajo' }, { n: 5, color: 'Gris', row: 'abajo' }, { n: 6, color: 'Blanco', row: 'abajo' }
+    ],
+    clues: [
+      { role: 'observar', title: 'Registro de la cámara', text: 'A las 18:05 alguien abrió un cajón de la fila de arriba y lo volvió a cerrar. Es la única apertura registrada esa tarde.' },
+      { role: 'descifrar', title: 'Nota encontrada en el escritorio', text: '“LUZA SE ON”. Quien la escribió tenía la costumbre de anotar todo al revés.' },
+      { role: 'organizar', title: 'Planilla de llaves', text: 'La llave del cajón rojo se devolvió a las 18:00 y nadie volvió a retirarla hasta el día siguiente. Los demás cajones de arriba no tienen llave.' }
+    ],
+    hints: [
+      'Empiecen por la cámara: ¿qué cajones quedan si fue en la fila de arriba?',
+      'Lean la nota de atrás para adelante. ¿Qué cajón descarta?',
+      'Si la llave del cajón rojo estaba guardada desde las 18:00, ¿se pudo abrir a las 18:05?'
+    ],
+    answer: 3,
+    explain: 'La cámara deja los cajones 1, 2 y 3 (fila de arriba). La nota al revés dice “NO ES AZUL”, que descarta el 1. La llave del rojo estaba devuelta desde las 18:00, así que el 2 no pudo abrirse a las 18:05. Queda el cajón 3, verde.'
+  };
+
+  const SOURCES = [
+    { label: 'Alto Rosario Shopping — oferta publicada', url: 'https://www.alto-rosario.com.ar/' },
+    { label: 'Punto biz — nuevo espacio de Crucijuegos en el Alto (2025)', url: 'https://puntobiz.com.ar/negocios/como-es-por-dentro-el-nuevo-espacio-que-crucijuegos-abrio-en-el-alto-20256610310' },
+    { label: 'Disfrutá Rosario — Crucijuegos en Rosario', url: 'https://disfrutarosario.com/crucijuegos-en-rosario/amp/' },
+    { label: 'Crucijuegos — app y servicios digitales existentes', url: 'https://salas.crucijuegos.com/app' }
+  ];
+
+  return { RANGES, INTERESTS, CAT_LABEL, TIMES, BUDGETS, PACKAGES, ACTIVITIES, RIDDLES, THEMES, HELP_SECTORS, HELP_REASONS, HELP_STATUS, BENEFIT_CATS, BENEFITS, CRUCI_CASE, SOURCES };
+})();
+</script>
+<script>/* Cruci Pass — prototipo navegable (proyecto académico no oficial).
+   Sin servidor, sin pagos, sin mensajes, sin GPS, sin analítica externa.
+   Persistencia: localStorage del navegador (solo datos ficticios). */
+(function () {
+  'use strict';
+  const D = window.FP_DATA;
+  const KEY = 'crucipass-demo-v1';
+  const app = document.getElementById('app');
+  const live = document.getElementById('live');
+  const modalRoot = document.getElementById('modal-root');
+  let storageOK = true;
+  let memCopy = null;
+  let landingPath = null;
+  let landingLogged = false;
+
+  /* ---------- Estado ---------- */
+  function defaults() {
+    return {
+      v: 1, profile: null, prefs: null, draft: null, plan: null, adv: null,
+      history: [], favorites: [], playedBefore: [], requests: [], activeReq: null, helpDraft: null, helpFrom: null,
+      events: [], cruci: { role: null, hints: 0, solved: false, pick: null, msg: null },
+      closing: null, ctxSector: null, visit: null, reqSeq: 0
+    };
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) return Object.assign(defaults(), JSON.parse(raw));
+      return defaults();
+    } catch (e) { storageOK = false; return memCopy || defaults(); }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; memCopy = S; }
+  }
+  let S = load();
+
+  function log(name, data) {
+    const ev = { t: new Date().toISOString(), name: name, data: data || {} };
+    S.events.unshift(ev);
+    if (S.events.length > 300) S.events.length = 300;
+    try { console.info('[evento demo]', name, data || ''); } catch (e) { /* noop */ }
+    save();
+  }
+
+  /* ---------- Utilidades ---------- */
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = (n) => '$ ' + Number(n).toLocaleString('es-AR');
+  const price = (n) => `<span class="amount">${money(n)}</span><span class="fict">Valor ficticio de demostración</span>`;
+  const byId = (list, id) => list.find((x) => x.id === id);
+  const act = (id) => byId(D.ACTIVITIES, id) || byId(D.RIDDLES, id);
+  const pkg = (id) => byId(D.PACKAGES, id);
+  const rand4 = () => String(Math.floor(1000 + Math.random() * 9000));
+  const fmtDate = (iso) => { try { return new Date(iso).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return iso; } };
+  const labelOf = (list, id) => (byId(list, id) || {}).label || '—';
+  const defaultParts = () => ({ m6: 0, r6: 1, r10: 1, r13: 0, r15: 0, ad: 2, ns: false });
+  const defaultPrefs = () => ({ parts: defaultParts(), time: 'medio', budget: 'intermedio', interests: [], theme: 'reino' });
+
+  function partsText(p) {
+    if (!p) return '—';
+    if (p.ns) return 'Todavía no saben quiénes vienen';
+    const out = D.RANGES.filter((r) => p[r.id] > 0).map((r) => `${p[r.id]} · ${r.label}`);
+    return out.length ? out.join(' / ') : 'Sin participantes';
+  }
+  function partsCount(p) { return D.RANGES.reduce((a, r) => a + (p[r.id] || 0), 0); }
+
+  function announce(msg) { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 30); }
+  function toast(msg) {
+    const old = document.querySelector('.toast'); if (old) old.remove();
+    const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+    document.body.appendChild(t); announce(msg);
+    setTimeout(() => t.remove(), 3200);
+  }
+
+  /* ---------- Motor de recomendación (determinista) ---------- */
+  function everPlayed(id) {
+    return S.playedBefore.includes(id) || S.history.some((h) => (h.activities || []).includes(id));
+  }
+  function eligibleRanges(parts) {
+    if (!parts || parts.ns) return ['r6', 'r10'];
+    const kids = D.RANGES.filter((r) => r.id !== 'ad' && (parts[r.id] || 0) > 0).map((r) => r.id);
+    return kids.length ? kids : ['ad'];
+  }
+  function isEligible(x, parts) { return eligibleRanges(parts).every((r) => x.elig[r]); }
+
+  function score(x, prevCat, ctx) {
+    let s = 0; const why = [];
+    const prefs = ctx.prefs || S.prefs || defaultPrefs();
+    const ints = prefs.interests || [];
+    if (ints.includes(x.cat)) { s += 3; why.push(`coincide con su interés en ${D.CAT_LABEL[x.cat]}`); }
+    if (prevCat) {
+      if (x.cat === prevCat) s -= 2;
+      else { s += ints.includes('combinacion') ? 2 : 1; why.push('cambia el ritmo respecto de la etapa anterior'); }
+    }
+    if (prefs.time === 'corto' && x.dur <= 10) { s += 1; why.push('entra bien en una salida corta'); }
+    const fav = S.favorites.includes(x.id); const isNew = !everPlayed(x.id);
+    const mode = ctx.mode || 'primera';
+    if (mode === 'descubrir' && isNew) { s += 4; why.push('es nueva para ustedes según su historial'); }
+    if (mode === 'repetir' && fav) { s += 5; why.push('está entre sus favoritos'); }
+    if (mode === 'combinar') {
+      if (fav) { s += 3; why.push('está entre sus favoritos'); }
+      else if (isNew && S.history.length) { s += 2; why.push('todavía no la probaron'); }
+    }
+    return { s, why, fav, isNew };
+  }
+
+  function candidates(step, adv) {
+    const used = adv.path.slice(0, step).map((p) => p.chosen);
+    const prevCat = step > 0 && adv.path[step - 1] ? (act(adv.path[step - 1].chosen) || {}).cat : null;
+    const ctx = { prefs: adv.prefs || S.prefs, mode: adv.mode };
+    return D.ACTIVITIES.filter((x) => x.steps.includes(step)).map((x, i) => {
+      const sc = score(x, prevCat, ctx);
+      return Object.assign({
+        x, order: i,
+        unavailable: x.status !== 'disponible' || (adv.unavailable || []).includes(x.id),
+        eligible: isEligible(x, adv.parts || (S.prefs && S.prefs.parts)),
+        inPkg: x.packages.includes(adv.pkg) || (adv.extrasAccepted || []).includes(x.id),
+        excluded: (adv.excluded || []).includes(x.id),
+        usedAlready: used.includes(x.id)
+      }, sc);
+    });
+  }
+  function mainOptions(step, adv) {
+    if (step === 2) return D.RIDDLES.map((r) => ({ x: r, riddle: true, why: ['acertijo nuevo para resolver juntos en la app'] }));
+    const ok = candidates(step, adv).filter((o) => !o.unavailable && o.eligible && o.inPkg && !o.excluded && !o.usedAlready);
+    ok.sort((a, b) => (b.s - a.s) || (a.order - b.order));
+    if (adv.mode === 'combinar' && ok.length > 2) {
+      const f = ok.find((o) => o.fav); const n = ok.find((o) => !o.fav && o.isNew);
+      if (f && n) return [f, n];
+    }
+    return ok.slice(0, 2);
+  }
+
+  function narrative(adv) {
+    const t = D.THEMES[adv.theme] || D.THEMES.libre;
+    if (adv.step === 0) return t.intro;
+    const prev = adv.path[adv.step - 1]; const pa = prev ? act(prev.chosen) : null;
+    const lead = pa ? (t.after[pa.cat] || '') : '';
+    const named = pa ? ` (Venían de: ${pa.name}.)` : '';
+    return `${lead}${named} ${adv.step === 1 ? t.next1 : t.finale}`;
+  }
+
+  function suggestPackage(p) {
+    if (!p) return null;
+    if (p.budget === 'acotado' || p.time === 'corto') return { id: 'corta', why: p.budget === 'acotado' ? 'marcaron un presupuesto acotado' : 'tienen hasta una hora' };
+    if (p.budget === 'flexible' || p.time === 'largo') return { id: 'completa', why: p.budget === 'flexible' ? 'marcaron un presupuesto flexible' : 'tienen más de dos horas' };
+    return null;
+  }
+
+  /* ---------- Router ---------- */
+  const routes = {
+    '': viewLanding, armar: viewConfig, comparar: viewCompare, pass: viewPass, resumen: viewSummary,
+    guia: viewGuide, ayuda: viewHelp, personal: viewStaff, cierre: viewClose, perfil: viewProfile,
+    visita: viewReturn, 'codigo-cruci': viewCruci, eventos: viewEvents, local: viewLocal
+  };
+  const titles = {
+    '': 'Inicio', armar: 'Armar aventura', comparar: 'Comparar paquetes', pass: 'Crear Cruci Pass', resumen: 'Resumen y compra simulada',
+    guia: 'Guía activa', ayuda: 'Pedir ayuda al personal', personal: 'Panel de personal (demo)', cierre: 'Cierre de la aventura',
+    perfil: 'Mi Cruci Pass', visita: 'Nueva visita', 'codigo-cruci': 'Código Cruci', eventos: 'Eventos demo', local: 'Estoy en el local'
+  };
+  function route() { return (location.hash.replace(/^#\/?/, '') || '').split('?')[0]; }
+  function go(r) {
+    const target = '#/' + r;
+    if (location.hash === target || (r === '' && (location.hash === '' || location.hash === '#/'))) render();
+    else location.hash = target;
+  }
+
+  function focusKey(el) {
+    if (!el || el === document.body) return null;
+    if (el.id) return '#' + CSS.escape(el.id);
+    if (el.dataset && el.dataset.action) return `[data-action="${el.dataset.action}"]` + (el.dataset.id ? `[data-id="${el.dataset.id}"]` : '');
+    return null;
+  }
+  function render(opts) {
+    opts = opts || {};
+    const r = route();
+    const fn = routes[r] || viewLanding;
+    const key = opts.keep ? focusKey(document.activeElement) : null;
+    const y = window.scrollY;
+    document.body.classList.toggle('staff-mode', r === 'personal');
+    app.innerHTML = fn();
+    document.title = `${titles[r] || 'Inicio'} · Cruci Pass (prototipo académico)`;
+    updateNav(r);
+    if (opts.keep) {
+      window.scrollTo(0, y);
+      const el = key && app.querySelector(key);
+      if (el) el.focus({ preventScroll: true });
+    } else {
+      window.scrollTo(0, 0);
+      const af = app.querySelector('[data-autofocus]');
+      const h = af || app.querySelector('h1');
+      if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      if (af) af.scrollIntoView({ block: 'center' });
+    }
+    if (r === '' && !landingLogged) { landingLogged = true; log('landing_view'); }
+  }
+  const rerender = () => render({ keep: true });
+
+  function updateNav(r) {
+    document.querySelectorAll('[data-nav]').forEach((a) => {
+      if (a.dataset.nav === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    const nav = document.getElementById('mainnav'); nav.classList.remove('open');
+    document.getElementById('navToggle').setAttribute('aria-expanded', 'false');
+  }
+
+  /* ---------- Modal ---------- */
+  let lastFocus = null;
+  function openModal(o) {
+    lastFocus = document.activeElement;
+    const acts = o.actions || [{ label: 'Entendido', cls: 'primary' }];
+    modalRoot.innerHTML = `<div class="modal-back" data-modal-back><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <h2 id="mTitle">${esc(o.title)}</h2><div>${o.body}</div>
+      <div class="btn-row" style="margin-top:16px">${acts.map((a, i) => `<button type="button" class="btn ${a.cls || 'secondary'}" data-mi="${i}">${esc(a.label)}</button>`).join('')}</div>
+    </div></div>`;
+    const m = modalRoot.querySelector('.modal');
+    m.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-mi]'); if (!b) return;
+      const a = acts[+b.dataset.mi]; closeModal(); if (a.fn) a.fn();
+    });
+    modalRoot.querySelector('[data-modal-back]').addEventListener('click', (e) => { if (e.target.hasAttribute('data-modal-back')) closeModal(); });
+    const first = m.querySelector('button'); if (first) first.focus();
+  }
+  function closeModal() { modalRoot.innerHTML = ''; if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); }
+  document.addEventListener('keydown', (e) => {
+    if (!modalRoot.firstChild) return;
+    if (e.key === 'Escape') { closeModal(); return; }
+    if (e.key === 'Tab') {
+      const f = modalRoot.querySelectorAll('button, [href], input, select, textarea');
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* ---------- Piezas visuales ---------- */
+  const ICONS = {
+    reino: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16l-1-9-4 3-3-6-3 6-4-3z" fill="currentColor"/></svg>',
+    tesoro: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 10l2 2m0-2l-2 2" stroke="currentColor" stroke-width="2"/></svg>',
+    espacio: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 2 4 6 4 9l-2 3h-4l-2-3c0-3 1-7 4-9z" fill="currentColor"/><path d="M9 17l-2 3m8-3l2 3" stroke="currentColor" stroke-width="2"/></svg>',
+    detectives: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    libre: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    cruci: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10h8M8 14h5" stroke="currentColor" stroke-width="2"/></svg>'
+  };
+  const heroArt = `<svg viewBox="0 0 360 300" role="img" aria-label="Ilustración: un camino que se divide en dos opciones">
+    <rect x="0" y="0" width="360" height="300" rx="28" fill="#fff"/>
+    <path d="M60 260 C 90 200, 150 190, 180 150" stroke="#D8CCFF" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <path d="M180 150 C 200 110, 250 100, 290 60" stroke="#7A4DFF" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M180 150 C 220 160, 270 170, 310 200" stroke="#1A7FD6" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <circle cx="60" cy="260" r="16" fill="#F58220"/>
+    <circle cx="180" cy="150" r="20" fill="#fff" stroke="#0B0F3A" stroke-width="4"/>
+    <text x="180" y="157" text-anchor="middle" font-size="18" font-weight="800" fill="#0B0F3A" font-family="system-ui">?</text>
+    <rect x="262" y="28" width="62" height="40" rx="12" fill="#7A4DFF"/><text x="293" y="54" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="system-ui">A</text>
+    <rect x="282" y="196" width="62" height="40" rx="12" fill="#1A7FD6"/><text x="313" y="222" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="system-ui">B</text>
+    <circle cx="110" cy="80" r="6" fill="#BFE3FF"/><circle cx="70" cy="120" r="4" fill="#D8CCFF"/><circle cx="240" cy="260" r="5" fill="#FFEBD6"/>
+  </svg>`;
+
+  function originPill(x) {
+    if (x.riddle || !x.origin) return '<span class="pill coral">Contenido nuevo propuesto</span>';
+    return x.origin === 'documentada' ? '<span class="pill">Atracción documentada en fuentes públicas</span>' : '<span class="pill coral">Contenido nuevo propuesto</span>';
+  }
+  function backBtn(r, label) { return `<button type="button" class="linkbtn" data-go="${r}">← ${esc(label)}</button>`; }
+
+  /* ================= VISTAS ================= */
+
+  /* ---- 1. Landing ---- */
+  function viewLanding() {
+    const demoAdv = { path: [], pkg: 'corta', theme: 'reino', parts: defaultParts(), prefs: defaultPrefs(), mode: 'primera', unavailable: [], excluded: [], extrasAccepted: [] };
+    const first = mainOptions(0, demoAdv);
+    let pathResult = '';
+    if (landingPath != null && first[landingPath]) {
+      const chosen = first[landingPath].x;
+      const adv2 = Object.assign({}, demoAdv, { path: [{ chosen: chosen.id }], step: 1 });
+      const second = mainOptions(1, adv2);
+      pathResult = `<div class="card tint" style="margin-top:14px" aria-live="polite">
+        <p class="eyebrow">Así sigue su relato</p>
+        <p>${esc(narrative(adv2))}</p>
+        <p><strong>Próxima etapa, dos caminos nuevos:</strong> ${second.map((o) => `<span class="pill">${esc(o.x.name)}</span>`).join(' o ')}</p>
+        <p class="micro">Si eligen el otro camino, cambia el relato y cambian las opciones siguientes. Ejemplo con datos de demostración.</p>
+      </div>`;
+    }
+    const themes = ['reino', 'tesoro', 'espacio', 'detectives', 'libre'];
+    return `
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Crucijuegos · Alto Rosario</p>
+          <h1 id="heroTitle">¿Por cuál juego empezamos?</h1>
+          <p class="lead">Elegí tu próxima aventura en Crucijuegos de Alto Rosario. Armá un recorrido según quiénes vienen, qué les gusta y cuánto quieren dedicarle a la salida. En cada etapa, ustedes eligen el camino</p>
+          <div class="cta-row">
+            <button class="btn primary lg" type="button" data-go="armar">Armar mi aventura</button>
+            <button class="btn secondary" type="button" data-go="perfil">Ya tengo Cruci Pass</button>
+            <button class="btn secondary" type="button" data-go="local">Estoy en el local</button>
+          </div>
+          <p class="micro">Explorá sin registrarte. Antes de comprar vas a ver las actividades incluidas y el precio total.</p>
+        </div>
+        <div class="hero-art">${heroArt}</div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="howT"><div class="wrap">
+      <p class="eyebrow">Cómo funciona</p><h2 id="howT">Una salida armada a su medida, sin perderse entre tantas opciones</h2>
+      <div class="grid g3 steps-how" style="margin-top:18px">
+        <div class="card"><h3>Cuéntennos quiénes vienen</h3><p>Rangos de edad, tiempo disponible, qué les gusta y una preferencia de presupuesto. Si no saben algo, pueden marcar “No sé todavía”.</p></div>
+        <div class="card"><h3>Comparen dos paquetes</h3><p>Ven las actividades incluidas, la duración ilustrativa y el precio total antes de pagar.</p></div>
+        <div class="card"><h3>Elijan entre dos caminos</h3><p>En cada etapa hay dos opciones concretas. Lo que elijan cambia el relato y la etapa siguiente.</p></div>
+        <div class="card"><h3>Guarden y vuelvan</h3><p>Cruci Pass recuerda lo que jugaron y lo que les gustó, para recomendar distinto la próxima vez. Pueden editarlo o borrarlo.</p></div>
+      </div>
+    </div></section>
+
+    <section class="block alt" aria-labelledby="themesT"><div class="wrap">
+      <p class="eyebrow">Temáticas</p><h2 id="themesT">El relato vive en la guía, no en el juego</h2>
+      <p class="lead">Una historia de fantasía puede incluir carreras, y una de detectives, un pelotero. La temática se elige por lo que les divierte: cualquier temática es para cualquiera.</p>
+      <div class="grid g3" style="margin-top:18px">
+        ${themes.map((k) => `<div class="card theme-card"><span class="icon">${ICONS[k]}</span><h3>${esc(D.THEMES[k].name)}</h3><p>${esc(D.THEMES[k].tag)}</p></div>`).join('')}
+        <div class="card theme-card cruci"><span class="icon">${ICONS.cruci}</span><h3>Código Cruci</h3><p>Casos cooperativos para adolescentes de 15 a 18 y personas adultas.</p><button class="btn secondary sm" style="background:transparent;color:#fff;border-color:#6C79E0" type="button" data-go="codigo-cruci">Ver el caso de ejemplo</button></div>
+      </div>
+    </div></section>
+
+    <section class="block" aria-labelledby="pathsT"><div class="wrap narrow">
+      <p class="eyebrow">Probalo acá</p><h2 id="pathsT">Dos caminos, dos aventuras distintas</h2>
+      <div class="story"><span class="k">Reino encantado · Etapa 1</span><p>${esc(D.THEMES.reino.intro)}</p></div>
+      <div class="paths" role="group" aria-label="Elegí un camino de ejemplo">
+        ${first.map((o, i) => `<button type="button" class="path-btn" data-action="landing-path" data-id="${i}" aria-pressed="${landingPath === i}">
+          <span class="k">Camino ${i ? 'B' : 'A'}</span><strong>${esc(o.x.name)}</strong><br><span class="micro">${esc(D.THEMES.reino.flavor[o.x.cat] || '')}</span></button>`).join('')}
+      </div>
+      ${pathResult}
+    </div></section>
+
+    <section class="block alt" aria-labelledby="freeT"><div class="wrap">
+      <p class="eyebrow">Qué es gratis y qué se paga</p><h2 id="freeT">Cruci Pass es gratis. Las experiencias se pagan aparte.</h2>
+      <div class="vs" style="margin-top:16px">
+        <div class="card teal flat"><h3>Cruci Pass · gratis</h3>
+          <ul class="checks"><li>Perfil del grupo administrado por una persona adulta</li><li>Preferencias editables y recomendaciones</li><li>Historial, favoritos y logros narrativos</li><li>Pedir ayuda al personal desde la guía</li></ul>
+          <p class="micro">No es una suscripción paga ni da acceso ilimitado. Registrarse o guardar un plan no es comprar.</p></div>
+        <div class="card coral flat"><h3>Experiencias · se pagan por separado</h3>
+          <ul class="checks"><li>Paquetes de aventura con actividades incluidas</li><li>Casos de Código Cruci</li><li>Adicionales, siempre con aviso y aceptación previa</li></ul>
+          <p class="micro">Los precios de este prototipo son valores ficticios de demostración.</p></div>
+      </div>
+    </div></section>
+
+    <section class="block cruci-wrap" aria-labelledby="cruciT"><div class="wrap narrow">
+      <p class="eyebrow">Línea adolescente y adulta</p><h2 id="cruciT">Código Cruci</h2>
+      <p class="lead">Casos cooperativos para resolver en equipo: alguien observa, alguien descifra, alguien organiza. Tono de investigación, sin violencia.</p>
+      <button class="btn teal" type="button" data-go="codigo-cruci">Probar “El archivo perdido”</button>
+      <p class="micro" style="margin-top:10px">Caso de ejemplo de la propuesta. No es una sala de escape construida ni reservable.</p>
+    </div></section>
+
+    <section class="block" aria-labelledby="helpT"><div class="wrap narrow">
+      <p class="eyebrow">Ayuda presencial</p><h2 id="helpT">Siempre hay una persona a un toque</h2>
+      <p>Desde la guía, el botón <strong>“Pedir ayuda al personal”</strong> envía un pedido con su sector y el motivo, sin pasar por un chat. Ven el estado del pedido en todo momento: recibido, asignado, en atención o resuelto. Pueden actualizar la ubicación o cancelarlo.</p>
+      <p class="micro">No usamos GPS: la ubicación se confirma eligiendo el sector o escaneando un QR del lugar (simulado en esta demo).</p>
+    </div></section>
+
+    <section class="block alt" aria-labelledby="alliesT"><div class="wrap">
+      <p class="eyebrow">Después de jugar</p><h2 id="alliesT">Aliados propuestos</h2>
+      <p class="notice warn"><strong>Alianzas propuestas, sujetas a acuerdo.</strong> Ninguna está confirmada y no hay cupones disponibles. Los nombres se muestran sin logos.</p>
+      <div class="grid g3">
+        ${D.BENEFIT_CATS.map((c) => `<div class="card flat"><h3>${esc(c.label)}</h3><p>${D.BENEFITS.filter((b) => b.cat === c.id).map((b) => esc(b.partner)).join(' · ')}</p></div>`).join('')}
+      </div>
+      <p class="micro" style="margin-top:12px">Wonder Café ya figura en la oferta publicada de Alto Rosario.</p>
+    </div></section>
+
+    <section class="block" aria-labelledby="faqT"><div class="wrap narrow">
+      <p class="eyebrow">Preguntas frecuentes</p><h2 id="faqT">Lo que suelen preguntar</h2>
+      ${faq('¿Qué es gratis?', 'Crear y usar Cruci Pass: perfil del grupo, preferencias, historial, favoritos, recomendaciones y pedir ayuda al personal.')}
+      ${faq('¿Qué se paga?', 'Los paquetes de aventura, los casos de Código Cruci y los adicionales que ustedes acepten. Antes de comprar ven las actividades incluidas y el precio total. En este prototipo los precios son ficticios.')}
+      ${faq('¿Puedo cambiar las opciones?', 'Sí. En cada etapa pueden ver otras opciones, marcar “ya lo jugué” o “no me interesa”, volver a la etapa anterior, pausar o terminar. También pueden editar sus preferencias cuando quieran.')}
+      ${faq('¿Puedo repetir mis favoritos?', 'Sí. Al volver eligen “Descubrir”, “Repetir favoritos” o “Combinar”. Los favoritos no se excluyen por defecto.')}
+      ${faq('¿Cómo pido ayuda?', 'Con el botón “Pedir ayuda al personal” de la guía: confirman el sector, eligen el motivo y envían. Ven el estado del pedido hasta que se resuelva.')}
+      ${faq('¿Qué pasa si un juego no está disponible?', 'La guía no lo propone y les muestra otra opción. Si no queda ninguna, pueden ajustar preferencias o pedir ayuda. Las condiciones operativas y de reintegro se definirían con el local; este prototipo no las establece.')}
+    </div></section>
+
+    <section class="block alt" aria-labelledby="ctaT"><div class="wrap narrow" style="text-align:center">
+      <h2 id="ctaT">¿Arrancamos?</h2>
+      <p class="lead" style="margin:0 auto 18px">Armen su primera aventura en un par de minutos. Sin registrarse.</p>
+      <button class="btn primary lg" type="button" data-go="armar">Armar mi aventura</button>
+    </div></section>
+    ${footer()}`;
+  }
+  function faq(q, a) { return `<details class="faq"><summary>${esc(q)}</summary><div><p>${esc(a)}</p></div></details>`; }
+  function footer() {
+    return `<footer class="site"><div class="wrap grid g2">
+      <div><h2>Cruci Pass · Prototipo académico no oficial</h2>
+        <p>Propuesta del Grupo 5 de Innovación en Marketing (UCA): Jazmin Cherara, Valentina Jure, Lucía Tanoni y Juliana Migliore.</p>
+        <p>No pertenece a Crucijuegos ni a Alto Rosario. Colores e identidad propios del prototipo, no son branding oficial. Precios, sectores, duraciones, elegibilidad y beneficios son ficticios.</p></div>
+      <div><h2>Fuentes públicas consultadas</h2><ul>${D.SOURCES.map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a></li>`).join('')}</ul>
+        <p class="micro" style="color:#B8BFEE">La propuesta amplía servicios digitales que la cadena ya ofrece.</p></div>
+    </div></footer>`;
+  }
+
+  /* ---- 2. Configurador ---- */
+  const CFG_STEPS = ['Quiénes vienen', 'Tiempo', 'Presupuesto', 'Intereses', 'Temática'];
+  function ensureDraft() {
+    if (!S.draft) {
+      const base = S.prefs ? JSON.parse(JSON.stringify(S.prefs)) : defaultPrefs();
+      S.draft = Object.assign({ i: 0, fromPrev: !!S.prefs }, base);
+      log('config_start', { conPreferenciasPrevias: !!S.prefs });
+    }
+    return S.draft;
+  }
+  function radioGroup(name, list, val, extraHint) {
+    const sid = (id) => name + '-' + String(id).normalize('NFD').replace(/[^\w-]/g, '_');
+    return `<div class="choices">${list.map((o) => `<div class="choice"><input type="radio" id="${sid(o.id)}" name="${name}" value="${esc(o.id)}" ${val === o.id ? 'checked' : ''} data-change="${name}"><label for="${sid(o.id)}">${esc(o.label)}${o.hint ? `<small>${esc(o.hint)}</small>` : ''}${extraHint && extraHint[o.id] ? `<small>${esc(extraHint[o.id])}</small>` : ''}</label></div>`).join('')}</div>`;
+  }
+  function viewConfig() {
+    const d = ensureDraft(); save();
+    const i = d.i;
+    let body = '';
+    if (i === 0) {
+      body = `<fieldset><legend>¿Quiénes vienen hoy?</legend>
+        <p class="micro">Solo rangos de edad aproximados. No pedimos nombres, documentos ni teléfonos. El perfil lo administra una persona adulta.</p>
+        ${d.fromPrev ? '<div class="notice">Cargamos sus preferencias anteriores. Pueden usarlas tal cual o cambiarlas. <button type="button" class="btn teal sm" data-action="cfg-use-prev">Usarlas y ver paquetes</button></div>' : '<p class="notice">Precargamos una familia ficticia de ejemplo. Cambiala libremente.</p>'}
+        <div ${d.parts.ns ? 'class="hide"' : ''}>
+        ${D.RANGES.map((r) => `<div class="counter-row"><span id="lbl-${r.id}">${esc(r.label)}</span><div class="counter" role="group" aria-labelledby="lbl-${r.id}">
+          <button type="button" data-action="cnt" data-id="${r.id}" data-d="-1" aria-label="Quitar uno: ${esc(r.label)}">−</button>
+          <output aria-live="polite">${d.parts[r.id] || 0}</output>
+          <button type="button" data-action="cnt" data-id="${r.id}" data-d="1" aria-label="Sumar uno: ${esc(r.label)}">+</button></div></div>`).join('')}
+        </div>
+        <div class="checkline"><input type="checkbox" id="parts-ns" data-change="parts-ns" ${d.parts.ns ? 'checked' : ''}><label for="parts-ns">No sé todavía quiénes vienen</label></div>
+        <p class="micro">Los rangos delimitan el concepto, no autorizan a usar un juego. Las condiciones de cada actividad se verifican en el local.</p>
+      </fieldset>`;
+    } else if (i === 1) {
+      body = `<fieldset><legend>¿Cuánto tiempo quieren dedicarle?</legend>${radioGroup('time', D.TIMES, d.time)}</fieldset>`;
+    } else if (i === 2) {
+      body = `<fieldset><legend>¿Cómo prefieren el presupuesto para juegos?</legend>
+        <p class="micro">Es una preferencia para ordenar sugerencias. No tiene equivalencia con tarifas oficiales.</p>
+        ${radioGroup('budget', D.BUDGETS, d.budget)}</fieldset>`;
+    } else if (i === 3) {
+      const ns = !d.interests.length;
+      body = `<fieldset><legend>¿Qué les gusta?</legend><p class="micro">Pueden marcar varias.</p>
+        <div class="choices">${D.INTERESTS.map((o) => `<div class="choice"><input type="checkbox" id="int-${o.id}" value="${o.id}" ${d.interests.includes(o.id) ? 'checked' : ''} data-change="interest"><label for="int-${o.id}">${esc(o.label)}<small>${esc(o.hint)}</small></label></div>`).join('')}
+        <div class="choice"><input type="checkbox" id="int-ns" ${ns ? 'checked' : ''} data-change="interest-ns"><label for="int-ns">No sé todavía<small>Les mostramos opciones variadas</small></label></div></div></fieldset>`;
+    } else {
+      const onlyOlder = !d.parts.ns && partsCount(d.parts) > 0 && ['m6', 'r6', 'r10', 'r13'].every((k) => !d.parts[k]);
+      const list = ['reino', 'tesoro', 'espacio', 'detectives', 'libre'].map((k) => ({ id: k, label: D.THEMES[k].name, hint: D.THEMES[k].tag })).concat([{ id: 'ns', label: 'No sé todavía', hint: 'Arrancamos en Modo libre' }]);
+      body = `<fieldset><legend>¿Qué historia quieren vivir?</legend>
+        <p class="micro">Se elige por gusto. Ninguna temática es “de nenas” o “de nenes”, y cualquiera puede incluir carreras, movimiento o ingenio.</p>
+        ${radioGroup('theme', list, d.theme)}
+        <p class="micro">¿No saben? Elijan Modo libre y lo cambian la próxima vez.</p></fieldset>
+        <div class="card ${onlyOlder ? 'coral' : 'tint'} flat"><h3>¿Vienen adolescentes de 15 a 18 o solo personas adultas?</h3><p>Código Cruci propone casos cooperativos de investigación, con su propia sección.</p><button type="button" class="btn secondary sm" data-go="codigo-cruci">Conocer Código Cruci</button></div>`;
+    }
+    const pct = Math.round(((i + 1) / CFG_STEPS.length) * 100);
+    const canNext = i !== 0 || d.parts.ns || partsCount(d.parts) > 0;
+    return `<div class="view"><div class="wrap narrow">
+      <div class="view-head"><p class="crumb">Armar aventura · Paso ${i + 1} de ${CFG_STEPS.length}: ${CFG_STEPS[i]}</p>
+      <h1>Armemos su aventura</h1>
+      <div class="progress" role="progressbar" aria-valuenow="${i + 1}" aria-valuemin="1" aria-valuemax="${CFG_STEPS.length}" aria-label="Progreso del configurador"><span style="width:${pct}%"></span></div></div>
+      <form data-form="cfg" onsubmit="return false">${body}</form>
+      ${!canNext ? '<p class="notice warn" role="alert">Sumá al menos una persona o marcá “No sé todavía”.</p>' : ''}
+      <div class="wizard-nav">
+        <button type="button" class="btn ghost" data-action="cfg-back">${i === 0 ? 'Volver al inicio' : 'Atrás'}</button>
+        <button type="button" class="btn primary" data-action="cfg-next" ${canNext ? '' : 'disabled'}>${i === CFG_STEPS.length - 1 ? 'Ver paquetes' : 'Siguiente'}</button>
+      </div>
+    </div></div>`;
+  }
+  function finishConfig() {
+    const d = S.draft;
+    S.prefs = { parts: d.parts, time: d.time, budget: d.budget, interests: d.interests, theme: (!d.theme || d.theme === 'ns') ? 'libre' : d.theme };
+    S.draft = null;
+    log('config_complete', { tiempo: S.prefs.time, presupuesto: S.prefs.budget, intereses: S.prefs.interests, tematica: S.prefs.theme });
+    go('comparar');
+  }
+
+  function prefsChips(p) {
+    return `<div class="pills"><span class="pill gray">${esc(partsText(p.parts))}</span><span class="pill gray">${esc(labelOf(D.TIMES, p.time))}</span>
+      <span class="pill gray">Presupuesto: ${esc(labelOf(D.BUDGETS, p.budget))}</span>
+      <span class="pill gray">${p.interests.length ? esc(p.interests.map((x) => labelOf(D.INTERESTS, x)).join(', ')) : 'Intereses: sin definir'}</span>
+      <span class="pill">${esc((D.THEMES[p.theme] || D.THEMES.libre).name)}</span></div>`;
+  }
+
+  /* ---- 3. Comparación de paquetes ---- */
+  function viewCompare() {
+    if (!S.prefs) return needPrefs();
+    const sug = suggestPackage(S.prefs);
+    const mode = S.visit && S.visit.started ? S.visit.mode : 'primera';
+    return `<div class="view"><div class="wrap">
+      <div class="view-head">${backBtn('armar', 'Editar preferencias')}
+        <h1>Elegí tu paquete</h1>
+        <p class="lead">Dos paquetes de demostración. Ven lo incluido y el precio total antes de pagar. Cruci Pass sigue siendo gratis: lo que se paga es la experiencia.</p>
+        ${prefsChips(S.prefs)}
+        ${mode !== 'primera' ? `<p class="notice">Segunda visita en modo <strong>${esc(modeLabel(mode))}</strong>: las recomendaciones de cada etapa tienen en cuenta su historial.</p>` : ''}
+      </div>
+      <div class="grid g2" style="margin-top:22px">
+        ${D.PACKAGES.map((p) => {
+          const inc = D.ACTIVITIES.filter((a) => a.packages.includes(p.id));
+          const exc = D.ACTIVITIES.filter((a) => !a.packages.includes(p.id));
+          const isSug = sug && sug.id === p.id;
+          return `<article class="card pkg ${isSug ? 'suggested' : ''}" aria-labelledby="pk-${p.id}">
+            ${isSug ? `<span class="ribbon pill teal">Sugerido porque ${esc(sug.why)}</span>` : ''}
+            <h2 id="pk-${p.id}" style="margin-top:6px">${esc(p.name)}</h2>
+            <p>${esc(p.summary)}</p>
+            <div class="price">${price(p.price)}</div>
+            <dl class="kv"><dt>Etapas</dt><dd>${esc(p.stages)}</dd><dt>Duración</dt><dd>${esc(p.duration)}</dd></dl>
+            <h3 style="margin-top:10px">Incluye para elegir</h3>
+            <ul>${inc.map((a) => `<li>${esc(a.name)}${a.status !== 'disponible' ? ' <span class="pill gray">no disponible en la demo</span>' : ''}${a.origin === 'propuesta' ? ' <span class="pill coral">propuesto</span>' : ''}</li>`).join('')}<li>1 acertijo nuevo para resolver juntos <span class="pill coral">propuesto</span></li></ul>
+            ${exc.length ? `<p class="micro">Se pueden sumar como adicional, solo si lo aceptan: ${exc.map((a) => esc(a.name)).join(', ')}.</p>` : '<p class="micro">Incluye todas las actividades del catálogo de demostración.</p>'}
+            <button type="button" class="btn ${isSug ? 'primary' : 'secondary'}" data-action="pick-pkg" data-id="${p.id}">Elegir ${esc(p.name)}</button>
+          </article>`;
+        }).join('')}
+      </div>
+      ${!sug ? '<p class="micro" style="margin-top:12px">Con sus respuestas, los dos paquetes encajan. Elijan por tiempo o variedad.</p>' : ''}
+      <p class="micro" style="margin-top:12px">Actividades elegibles según un escenario de demostración. En el local, cada condición se confirma con el personal.</p>
+    </div></div>`;
+  }
+  function needPrefs() {
+    return `<div class="view"><div class="wrap narrow"><h1>Primero, contanos quiénes vienen</h1><p>Para mostrar paquetes y opciones necesitamos algunas preferencias.</p><button class="btn primary" type="button" data-go="armar">Armar mi aventura</button></div></div>`;
+  }
+  const modeLabel = (m) => ({ descubrir: 'Descubrir', repetir: 'Repetir favoritos', combinar: 'Combinar', primera: 'Primera visita' }[m] || m);
+
+  /* ---- 4. Guardar Cruci Pass ---- */
+  function viewPass() {
+    const next = S.plan && !S.plan.purchased ? 'resumen' : (S.closing ? 'cierre' : 'perfil');
+    if (S.profile) {
+      return `<div class="view"><div class="wrap narrow"><h1>Ya tienen Cruci Pass</h1><p>Perfil de demostración <strong>${esc(S.profile.id)}</strong>. Lo que hagan se guarda en este dispositivo.</p>
+        <button class="btn primary" type="button" data-go="${next}">Continuar</button></div></div>`;
+    }
+    return `<div class="view"><div class="wrap narrow">
+      <div class="view-head">${S.plan ? backBtn('comparar', 'Volver a los paquetes') : ''}
+        <p class="eyebrow">Gratis</p><h1>Guardar en Cruci Pass</h1>
+        <p class="lead">Cruci Pass es una membresía digital gratuita: guarda preferencias, historial y favoritos para recomendar mejor. Crearlo no es comprar.</p></div>
+      <div class="card">
+        <p class="demo-flag">Datos ficticios de demostración</p>
+        <label class="field" for="pf-alias">Nombre del grupo</label><input type="text" id="pf-alias" value="Familia Demo (ficticia)" readonly aria-describedby="pf-note">
+        <label class="field" for="pf-mail">Contacto de la persona adulta que administra</label><input type="email" id="pf-mail" value="familia.demo@example.com" readonly aria-describedby="pf-note">
+        <p class="micro" id="pf-note">En la demo los campos están fijos para no recolectar datos reales. No pedimos datos de chicos.</p>
+        <p><strong>Participantes guardados:</strong> ${esc(partsText((S.prefs || defaultPrefs()).parts))}</p>
+        <div class="checkline"><input type="checkbox" id="pf-promo"><label for="pf-promo">Quiero recibir novedades y promociones (opcional)</label></div>
+        <p class="micro">Las comunicaciones de cuenta y de compra son aparte de las promociones. En esta demo no se envía ningún mensaje.</p>
+        <div class="btn-row" style="margin-top:12px">
+          <button type="button" class="btn primary" data-action="create-pass" data-next="${next}">Crear Cruci Pass gratis</button>
+          <button type="button" class="btn ghost" data-go="${next}">Seguir sin Cruci Pass</button>
+        </div>
+      </div>
+    </div></div>`;
+  }
+  function createProfile(promo) {
+    S.profile = { id: 'FP-DEMO-' + rand4(), alias: 'Familia Demo (ficticia)', contact: 'familia.demo@example.com', promo: !!promo, createdAt: new Date().toISOString() };
+    if (!S.prefs) S.prefs = defaultPrefs();
+    log('pass_saved', { perfil: S.profile.id, promo: !!promo });
+  }
+
+  /* ---- 5. Resumen y compra simulada ---- */
+  function planTotal(pl) { return pkg(pl.pkg).price + (pl.extras || []).reduce((a, id) => a + act(id).extra, 0); }
+  function viewSummary() {
+    const pl = S.plan;
+    if (!pl) return needPrefs();
+    const p = pkg(pl.pkg); const t = D.THEMES[pl.theme] || D.THEMES.libre;
+    const inc = D.ACTIVITIES.filter((a) => a.packages.includes(p.id));
+    const extras = pl.extras || [];
+    const confirm = pl.purchased ? `
+      <div class="card teal" style="margin-top:18px" role="status">
+        <p class="demo-flag">Compra simulada · no se cobró nada</p>
+        <h2>Listo: compra simulada ${esc(pl.purchaseId)}</h2>
+        <p>Así se verían los mensajes de confirmación:</p>
+        <div class="grid g2">
+          <div><p class="micro"><strong>Vista previa de WhatsApp — no se envía</strong></p><div class="msg-preview"><div class="bubble">Cruci Pass · Compra ${esc(pl.purchaseId)}<br>${esc(p.name)} · ${esc(t.name)}<br>Cuando lleguen, abran la guía y elijan su primer camino. Si necesitan algo, usen “Pedir ayuda al personal”.</div></div></div>
+          <div><p class="micro"><strong>Vista previa de email — no se envía</strong></p><div class="mail-preview"><div class="h">Para: familia.demo@example.com<br>Asunto: Su aventura ${esc(t.name)} está lista</div><div class="bd">Incluye: ${esc(p.stages)}. Total: ${money(planTotal(pl))} (valor ficticio de demostración).</div></div></div>
+        </div>
+        <div class="btn-row" style="margin-top:16px"><button type="button" class="btn primary lg" data-action="start-adventure">Empezar la aventura</button></div>
+      </div>` : '';
+    return `<div class="view"><div class="wrap narrow">
+      <div class="view-head">${pl.purchased ? '' : backBtn('comparar', 'Cambiar paquete')}
+        <h1>Resumen de su aventura</h1><p class="lead">Revisen todo antes de confirmar.</p></div>
+      <div class="card">
+        <dl class="kv"><dt>Paquete</dt><dd>${esc(p.name)} · ${esc(p.stages)}</dd><dt>Temática</dt><dd>${esc(t.name)} — ${esc(t.mission)}</dd>
+        <dt>Participantes</dt><dd>${esc(partsText(pl.parts))}</dd><dt>Duración</dt><dd>${esc(p.duration)}</dd>
+        <dt>Cruci Pass</dt><dd>${S.profile ? esc(S.profile.id) + ' (gratis)' : 'Sin crear (opcional, gratis)'}</dd></dl>
+        <h3 style="margin-top:14px">Actividades para elegir en el recorrido</h3>
+        <p>${inc.map((a) => esc(a.name)).join(' · ')} · 1 acertijo nuevo</p>
+        <p class="micro">En cada etapa eligen una de dos opciones. Las actividades no disponibles o no compatibles con el grupo no se proponen.</p>
+        <div class="kv" style="margin-top:12px"><dt>${esc(p.name)}</dt><dd>${price(p.price)}</dd>
+        ${extras.map((id) => `<dt>Adicional aceptado: ${esc(act(id).name)}</dt><dd>${price(act(id).extra)}</dd>`).join('')}</div>
+        <div class="total"><span>Total</span><span>${money(planTotal(pl))}</span></div>
+        <p class="micro" style="text-align:right">Valor ficticio de demostración</p>
+        ${pl.purchased ? '' : `<p class="notice warn">Compra simulada: no hay datos de tarjeta ni pasarela de pago. El botón solo registra la confirmación en esta demo.</p>
+        <div class="btn-row"><button type="button" class="btn primary lg" data-action="buy">Simular compra</button></div>`}
+      </div>
+      ${confirm}
+    </div></div>`;
+  }
+
+  function startAdventure() {
+    const pl = S.plan;
+    S.adv = {
+      id: 'AV-' + rand4(), theme: pl.theme, pkg: pl.pkg, parts: pl.parts, prefs: S.prefs, mode: pl.mode || 'primera',
+      step: 0, status: 'choosing', path: [], excluded: [], unavailable: [], extrasAccepted: (pl.extras || []).slice(),
+      showOthers: false, notice: null, riddlePick: null, riddleHints: 0, riddleMsg: null, startedAt: new Date().toISOString()
+    };
+    save(); go('guia');
+  }
+
+  /* ---- 6. Guía activa ---- */
+  function viewGuide() {
+    const a = S.adv;
+    if (!a) {
+      return `<div class="view"><div class="wrap narrow"><h1>No hay una aventura en curso</h1>
+        ${S.plan && S.plan.purchased ? '<p>Tienen una compra simulada lista.</p><button class="btn primary" type="button" data-action="start-adventure">Empezar la aventura</button>' : '<p>Armen una aventura para activar la guía.</p><button class="btn primary" type="button" data-go="armar">Armar mi aventura</button>'}
+        </div></div>${helpBar()}`;
+    }
+    const t = D.THEMES[a.theme] || D.THEMES.libre;
+    const emblems = t.items.map((name, i) => {
+      const got = a.path[i] && a.path[i].validated;
+      return `<span class="emblem ${got ? 'got' : ''}"><span class="dot" aria-hidden="true">${got ? '✓' : i + 1}</span>${esc(name)}<span class="sr-only">${got ? ' conseguido' : ' pendiente'}</span></span>`;
+    }).join('');
+    let body = '';
+    if (a.status === 'paused') {
+      body = `<div class="card tint"><h2>Aventura en pausa</h2><p>Quedó guardada en este dispositivo. Pueden retomarla cuando quieran.</p>
+        <div class="btn-row"><button type="button" class="btn primary" data-action="resume">Reanudar</button><button type="button" class="btn ghost" data-go="">Ir al inicio</button></div></div>`;
+    } else if (a.status === 'choosing') body = guideChoosing(a, t);
+    else if (a.status === 'playing') body = guidePlaying(a, t);
+    else if (a.status === 'validated') body = guideValidated(a, t);
+
+    const controls = a.status === 'paused' ? '' : `<nav class="guide-controls" aria-label="Controles de la aventura">
+      <button type="button" class="btn ghost sm" data-action="guide-back" ${a.step === 0 && a.status === 'choosing' ? 'disabled' : ''}>Volver</button>
+      <button type="button" class="btn ghost sm" data-action="pause">Pausar</button>
+      <button type="button" class="btn danger sm" data-action="end-adv">Terminar</button></nav>`;
+    return `<div class="view"><div class="wrap">
+      <div class="guide-top"><div><p class="crumb">Guía activa · ${esc(t.name)} · ${esc(pkg(a.pkg).name)}${a.mode !== 'primera' ? ' · ' + esc(modeLabel(a.mode)) : ''}</p>
+        <h1>${esc(t.mission)}</h1></div>
+        <span class="pill teal">Etapa ${Math.min(a.step + 1, 3)} de 3</span></div>
+      <div class="emblems" aria-label="Progreso">${emblems}</div>
+      <div class="story"><span class="k">${a.theme === 'libre' ? 'Etapa' : 'El relato'}</span><p>${esc(narrative(a))}</p></div>
+      ${a.notice ? `<p class="notice warn" role="status" data-autofocus>${esc(a.notice)}</p>` : ''}
+      ${body}
+      ${controls}
+    </div></div>${helpBar()}`;
+  }
+
+  function optionCard(o, idx, a, t) {
+    const x = o.x; const L = idx ? 'B' : 'A';
+    const flavor = !o.riddle && t.flavor[x.cat] ? `<p class="flavor">${esc(t.flavor[x.cat])}</p>` : '';
+    const why = o.why && o.why.length ? o.why.join('; ') : 'encaja con el grupo, el tiempo y el paquete elegidos';
+    const tags = o.riddle
+      ? `<span class="pill teal">Incluido en tu paquete</span>${originPill(x)}<span class="pill gray">${esc(x.kind)}</span>`
+      : `<span class="pill teal">Incluido en tu paquete</span>${originPill(x)}${o.fav ? '<span class="pill amber">Favorito</span>' : ''}${S.history.length && o.isNew ? '<span class="pill gray">Nuevo para ustedes</span>' : ''}`;
+    return `<article class="card opt" aria-labelledby="opt-${L}">
+      <div class="opt-head"><span class="letter" aria-hidden="true">${L}</span><h3 id="opt-${L}" style="margin:0"><span class="sr-only">Opción ${L}: </span>${esc(x.name)}</h3></div>
+      ${flavor}
+      <p>${esc(o.riddle ? 'Un acertijo corto para resolver entre todos, en la app. Sin puntaje ni máquinas.' : x.desc)}</p>
+      <div class="pills">${tags}</div>
+      <div class="meta"><span>Duración ilustrativa: ${x.dur} min</span>${x.zone ? `<span>${esc(x.zone)}</span>` : '<span>En la app</span>'}</div>
+      <p class="why"><strong>Por qué se la sugerimos:</strong> ${esc(why)}.</p>
+      ${o.riddle ? '' : `<p class="micro">Elegibilidad ficticia de demostración. ${esc(x.pending)}${x.note ? ' ' + esc(x.note) : ''}</p>`}
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="choose" data-id="${x.id}">Elegir camino ${L}</button>
+        ${o.riddle ? '' : `<button type="button" class="btn ghost sm" data-action="played" data-id="${x.id}">Ya lo jugué</button>
+        <button type="button" class="btn ghost sm" data-action="notint" data-id="${x.id}">No me interesa</button>`}
+      </div></article>`;
+  }
+
+  function guideChoosing(a, t) {
+    const opts = mainOptions(a.step, a);
+    let html = `<h2 style="margin-top:6px">Elijan su camino</h2>`;
+    if (opts.length === 0) {
+      html += `<div class="empty" role="status"><h3>No quedan opciones incluidas para esta etapa</h3>
+        <p>Con lo que descartaron, lo que no está disponible y la elegibilidad del grupo, no hay actividades incluidas para proponer. No vamos a inventar una.</p>
+        <div class="btn-row" style="justify-content:center">
+          <button type="button" class="btn secondary" data-action="restore-all">Volver a mostrar las descartadas</button>
+          <button type="button" class="btn secondary" data-action="toggle-others">Ver opciones adicionales</button>
+          <button type="button" class="btn ghost" data-go="armar">Ajustar preferencias</button>
+          <button type="button" class="btn coral" data-action="help">Pedir ayuda al personal</button></div></div>`;
+    } else {
+      if (opts.length === 1) html += `<p class="notice" role="status">Solo hay una opción que cumple las condiciones de esta etapa en el escenario de demostración. Pueden elegirla, ver otras opciones (adicionales) o pedir ayuda.</p>`;
+      html += `<div class="option-grid">${opts.map((o, i) => optionCard(o, i, a, t)).join('')}</div>`;
+    }
+    if (a.step < 2) {
+      html += `<div class="others"><button type="button" class="btn secondary sm" data-action="toggle-others" aria-expanded="${!!a.showOthers}" aria-controls="others-list">${a.showOthers ? 'Ocultar otras opciones' : 'Ver otras opciones'}</button>`;
+      if (a.showOthers) {
+        const mainIds = opts.map((o) => o.x.id);
+        const rest = candidates(a.step, a).filter((o) => !mainIds.includes(o.x.id));
+        html += `<ul class="clean" id="others-list">${rest.length ? rest.map((o) => {
+          let status = '', btn = '';
+          if (o.usedAlready) status = 'Ya está en su recorrido';
+          else if (o.unavailable) status = o.x.unavailableReason || 'No disponible en este momento (simulado)';
+          else if (!o.eligible) status = 'No compatible con el grupo según la elegibilidad ficticia de la demo. En el local, consultar al personal.';
+          else if (o.excluded) { status = 'Descartada por ustedes'; btn = `<button type="button" class="btn ghost sm" data-action="restore" data-id="${o.x.id}">Volver a mostrar</button>`; }
+          else if (!o.inPkg) { status = `No incluida en su paquete · adicional ${money(o.x.extra)} (valor ficticio de demostración)`; btn = `<button type="button" class="btn secondary sm" data-action="extra" data-id="${o.x.id}">Ver adicional</button>`; }
+          else { status = 'Incluida en su paquete'; btn = `<button type="button" class="btn secondary sm" data-action="choose" data-id="${o.x.id}">Elegir</button>`; }
+          return `<li><div><strong>${esc(o.x.name)}</strong><br><span class="micro">${esc(status)}</span></div>${btn}</li>`;
+        }).join('') : '<li>No hay otras actividades para esta etapa.</li>'}</ul>`;
+      }
+      html += '</div>';
+    }
+    return html;
+  }
+
+  function guidePlaying(a, t) {
+    const cur = a.path[a.step]; const x = act(cur.chosen);
+    if (a.step === 2) {
+      const r = x;
+      return `<div class="card"><p class="eyebrow">Acertijo para resolver juntos</p><h2 data-autofocus>${esc(r.name)}</h2>
+        <p style="font-size:1.1rem">${esc(r.q)}</p>
+        <fieldset><legend class="sr-only">Respuesta</legend><div class="riddle-opts">${r.options.map((op, i) => `<div class="choice"><input type="radio" name="riddle" id="rd-${i}" value="${i}" ${a.riddlePick === i ? 'checked' : ''} data-change="riddle"><label for="rd-${i}">${esc(op)}</label></div>`).join('')}</div></fieldset>
+        ${a.riddleHints ? `<ol>${r.hints.slice(0, a.riddleHints).map((h) => `<li>${esc(h)}</li>`).join('')}</ol>` : ''}
+        <div aria-live="polite">${a.riddleMsg ? `<p class="notice warn">${esc(a.riddleMsg)}</p>` : ''}</div>
+        <div class="btn-row"><button type="button" class="btn primary" data-action="riddle-check">Comprobar</button>
+        <button type="button" class="btn ghost" data-action="riddle-hint" ${a.riddleHints >= r.hints.length ? 'disabled' : ''}>Pedir una pista (${a.riddleHints}/${r.hints.length})</button>
+        <button type="button" class="btn ghost" data-action="rechoose">Cambiar de acertijo</button></div>
+        <p class="micro" style="margin-top:10px">Sin puntaje ni tiempo límite. Pueden intentar las veces que quieran.</p></div>`;
+    }
+    return `<div class="card teal"><p class="eyebrow">Etapa en curso</p><h2 data-autofocus>${esc(x.name)}</h2>
+        ${t.flavor[x.cat] ? `<p class="flavor"><em>${esc(t.flavor[x.cat])}</em></p>` : ''}
+        <p>Vayan al <strong>${esc(x.zone)}</strong>. Cuando terminen, una persona del personal confirma la actividad y consiguen ${a.theme === 'libre' ? 'la etapa' : 'el ' + esc(t.items[a.step])}.</p>
+        <p class="micro">El prototipo no lee tarjetas, puntajes ni máquinas. Escanear un QR de ubicación no prueba que hayan jugado.</p>
+        <div class="btn-row"><button type="button" class="btn secondary" data-action="rechoose">Cambiar de opción</button></div></div>
+      <div class="facilitator"><h3>Controles del facilitador · demo</h3>
+        <p class="micro">Para la exposición. En producción, la confirmación la hace el personal autenticado.</p>
+        <div class="btn-row"><button type="button" class="btn teal" data-action="validate">Simular validación del personal</button>
+        <button type="button" class="btn ghost" data-action="mark-unavailable">Simular: esta actividad no está disponible</button></div></div>`;
+  }
+
+  function guideValidated(a, t) {
+    const cur = a.path[a.step]; const x = act(cur.chosen);
+    const last = a.step === 2;
+    const what = a.theme === 'libre' ? `Etapa ${a.step + 1} completa` : `¡Consiguieron el ${t.items[a.step]}!`;
+    const extra = last ? (D.RIDDLES.find((r) => r.id === x.id) || {}).explain : `${x.name}: actividad confirmada por el personal (simulación de la demo).`;
+    return `<div class="card tint" role="status"><p class="eyebrow">${last ? 'Acertijo resuelto en la app' : 'Validación simulada del personal'}</p>
+      <h2 data-autofocus>${esc(what)}</h2><p>${esc(extra)}</p>
+      <div class="btn-row">${last ? '<button type="button" class="btn primary lg" data-action="finish">Terminar la aventura</button>' : `<button type="button" class="btn primary lg" data-action="next-step">Seguir a la etapa ${a.step + 2}</button>`}</div></div>`;
+  }
+
+  function helpBar() {
+    const r = S.activeReq && S.requests.find((q) => q.id === S.activeReq);
+    const st = r ? D.HELP_STATUS[r.status].label : null;
+    return `<div class="helpbar" role="region" aria-label="Ayuda del personal"><div class="wrap">
+      <span class="micro">${r ? `Pedido ${esc(r.id)}: <strong>${esc(st)}</strong>` : '¿Algo no funciona o tienen una duda?'}</span>
+      <button type="button" class="btn coral" data-action="help">${r && !['resuelta', 'cancelada'].includes(r.status) ? 'Ver mi pedido de ayuda' : 'Pedir ayuda al personal'}</button></div></div>`;
+  }
+
+  function finishAdventure() {
+    const a = S.adv;
+    const done = a.path.filter((p) => p.validated);
+    const rec = {
+      id: a.id, date: new Date().toISOString(), theme: a.theme, pkg: a.pkg, mode: a.mode,
+      activities: done.map((p) => p.chosen), paths: a.path.map((p) => ({ step: p.step, offered: p.offered, chosen: p.chosen })),
+      complete: done.length === 3, rating: null, benefit: null
+    };
+    S.history.unshift(rec);
+    S.closing = { recId: rec.id, rating: null, feedbackSaved: false, benefit: null, benefitConfirmed: false };
+    S.adv = null; S.plan = null; S.visit = null;
+    log('visit_complete', { aventura: rec.id, completa: rec.complete, actividades: rec.activities });
+    go('cierre');
+  }
+
+  /* ---- 7. Asistencia del personal ---- */
+  function viewHelp() {
+    const r = S.activeReq && S.requests.find((q) => q.id === S.activeReq);
+    const back = S.helpFrom || (S.adv ? 'guia' : 'local');
+    if (r) return helpStatus(r, back);
+    const h = S.helpDraft || (S.helpDraft = { stage: 0, sector: S.ctxSector || null, reason: null, comment: '' });
+    let body;
+    if (h.stage === 0) {
+      body = `<fieldset><legend>1. ¿Dónde están?</legend>
+        <p class="micro">No usamos GPS. Elijan el sector o escaneen el QR del lugar (simulado).</p>
+        ${radioGroup('sector', D.HELP_SECTORS.map((s) => ({ id: s, label: s })).concat(h.sector && !D.HELP_SECTORS.includes(h.sector) ? [{ id: h.sector, label: h.sector }] : []), h.sector)}
+        <div class="btn-row" style="margin-top:12px"><button type="button" class="btn secondary sm" data-action="sim-qr">Simular escaneo de QR del sector</button></div>
+      </fieldset>
+      <button type="button" class="btn primary" data-action="help-confirm-loc" ${h.sector ? '' : 'disabled'}>Confirmar ubicación</button>
+      ${h.sector ? '' : '<p class="micro">Para enviar el pedido hace falta confirmar la ubicación.</p>'}`;
+    } else {
+      body = `<p class="notice">Ubicación confirmada: <strong>${esc(h.sector)}</strong> <button type="button" class="linkbtn" data-action="help-change-loc">Cambiar</button></p>
+      <fieldset><legend>2. ¿Qué necesitan?</legend>${radioGroup('reason', D.HELP_REASONS.map((s) => ({ id: s, label: s })), h.reason)}</fieldset>
+      <label class="field" for="help-comment">Comentario (opcional)</label>
+      <textarea id="help-comment" maxlength="200" rows="3" data-change="help-comment" aria-describedby="hc-note">${esc(h.comment)}</textarea>
+      <p class="micro" id="hc-note">No incluyan nombres, teléfonos ni otros datos personales.</p>
+      <button type="button" class="btn coral lg" data-action="help-send" ${h.reason ? '' : 'disabled'}>Enviar pedido al personal</button>`;
+    }
+    return `<div class="view"><div class="wrap narrow">
+      <div class="view-head">${backBtn(back, 'Volver')}<h1>Pedir ayuda al personal</h1>
+      <p class="lead">El pedido va directo al personal, sin chat.</p><p class="demo-flag">Simulado: los pedidos llegan al panel de personal de demostración, no al local</p></div>
+      <form onsubmit="return false">${body}</form></div></div>`;
+  }
+  function helpStatus(r, back) {
+    const order = ['pendiente', 'asignada', 'en_atencion', 'resuelta'];
+    const idx = order.indexOf(r.status);
+    const msg = {
+      pendiente: 'Recibimos su pedido. Todavía nadie del personal lo aceptó. No podemos estimar cuánto tarda.',
+      asignada: 'El personal se está acercando.',
+      en_atencion: 'Una persona del personal los está atendiendo.',
+      resuelta: 'El personal marcó el pedido como resuelto.',
+      cancelada: 'Cancelaron el pedido.'
+    }[r.status];
+    const open = !['resuelta', 'cancelada'].includes(r.status);
+    return `<div class="view"><div class="wrap narrow">
+      <div class="view-head">${backBtn(back, 'Volver')}<p class="crumb">Pedido ${esc(r.id)}</p><h1>Estado de su pedido</h1>
+      <p class="demo-flag">Simulado: el estado cambia solo desde el panel de personal de demostración</p></div>
+      <div class="card" aria-live="polite">
+        <p style="font-size:1.15rem"><strong>${esc(D.HELP_STATUS[r.status].label)}.</strong> ${esc(msg)}</p>
+        ${r.status === 'cancelada' ? '' : `<ol class="timeline">${['Recibida', 'Asignada', 'En atención', 'Resuelta'].map((l, i) => `<li class="${i < idx || r.status === 'resuelta' ? 'done' : (i === idx ? 'now' : '')}"><span class="b" aria-hidden="true"></span>${l}${i === idx && r.status !== 'resuelta' ? ' <span class="sr-only">(estado actual)</span>' : ''}</li>`).join('')}</ol>`}
+        <dl class="kv"><dt>Ubicación</dt><dd>${esc(r.sector)}</dd><dt>Motivo</dt><dd>${esc(r.reason)}</dd>${r.comment ? `<dt>Comentario</dt><dd>${esc(r.comment)}</dd>` : ''}</dl>
+      </div>
+      ${open ? `<div class="card flat" style="margin-top:14px"><h2 style="font-size:1.1rem">¿Se movieron?</h2>
+        <label class="field" for="upd-sector">Actualizar ubicación</label>
+        <select id="upd-sector">${D.HELP_SECTORS.map((s) => `<option ${s === r.sector ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+        <div class="btn-row" style="margin-top:10px"><button type="button" class="btn secondary" data-action="help-update-loc">Actualizar ubicación</button>
+        <button type="button" class="btn danger" data-action="help-cancel">Cancelar pedido</button></div></div>
+        <p class="micro" style="margin-top:12px">Para la exposición: abran el <a href="#/personal" target="_blank" rel="noopener">Panel de personal (demo)</a> en otra pestaña para aceptar y resolver.</p>`
+        : `<div class="btn-row" style="margin-top:14px"><button type="button" class="btn primary" data-action="help-done">Listo</button></div>`}
+    </div></div>`;
+  }
+
+  /* ---- 8. Panel de personal (demo) ---- */
+  function viewStaff() {
+    const reqs = S.requests;
+    const openCount = reqs.filter((r) => !['resuelta', 'cancelada'].includes(r.status)).length;
+    return `<div class="staff-banner"><div class="wrap"><strong>Panel de personal de DEMOSTRACIÓN.</strong> No está conectado al local ni avisa a nadie. En producción requeriría autenticación y roles.</div></div>
+    <div class="view"><div class="wrap">
+      <h1>Pedidos de ayuda</h1>
+      <p class="micro">${openCount} pedido(s) abierto(s). Se sincroniza con la vista del visitante en este mismo navegador (podés abrir las dos en pestañas distintas).</p>
+      ${reqs.length ? `<div class="grid">${reqs.map((r) => `<article class="card req" aria-labelledby="rq-${r.id}">
+        <div><h2 id="rq-${r.id}" style="font-size:1.15rem;margin:0">${esc(r.id)} <span class="pill ${r.status === 'pendiente' ? 'amber' : r.status === 'resuelta' ? 'teal' : 'gray'}">${esc(D.HELP_STATUS[r.status].label)}</span></h2>
+          <dl><dt>Ubicación</dt><dd>${esc(r.sector)}</dd><dt>Motivo</dt><dd>${esc(r.reason)}</dd>${r.comment ? `<dt>Comentario</dt><dd>${esc(r.comment)}</dd>` : ''}<dt>Recibido</dt><dd>${esc(fmtDate(r.createdAt))}</dd></dl>
+          <details style="margin-top:6px"><summary class="micro">Historial del pedido</summary><ul class="micro">${r.log.map((l) => `<li>${esc(fmtDate(l.t))}: ${esc(l.what)}</li>`).join('')}</ul></details></div>
+        <div class="btn-row">${r.status === 'pendiente' ? `<button type="button" class="btn teal" data-action="staff-accept" data-id="${r.id}">Aceptar</button>` : ''}
+          ${r.status === 'asignada' ? `<button type="button" class="btn teal" data-action="staff-start" data-id="${r.id}">Iniciar atención</button>` : ''}
+          ${r.status === 'en_atencion' ? `<button type="button" class="btn teal" data-action="staff-resolve" data-id="${r.id}">Marcar resuelto</button>` : ''}</div>
+      </article>`).join('')}</div>` : '<div class="empty"><h2 style="font-size:1.1rem">No hay pedidos</h2><p>Cuando un visitante pida ayuda desde la guía, aparece acá.</p></div>'}
+    </div></div>`;
+  }
+  function reqUpdate(id, status, what) {
+    const r = S.requests.find((q) => q.id === id); if (!r) return;
+    r.status = status; r.log.push({ t: new Date().toISOString(), what });
+  }
+
+  /* ---- 9. Cierre ---- */
+  function viewClose() {
+    const c = S.closing; const rec = c && S.history.find((h) => h.id === c.recId);
+    if (!rec) return `<div class="view"><div class="wrap narrow"><h1>Todavía no terminaron una aventura</h1><button class="btn primary" type="button" data-go="armar">Armar mi aventura</button></div></div>`;
+    const t = D.THEMES[rec.theme] || D.THEMES.libre;
+    const pts = rec.activities.length * 10 + (rec.complete ? 20 : 0);
+    const benefitBlock = !rec.complete ? '<p class="micro">Los beneficios de aliados se ofrecen al completar la aventura.</p>' : (c.benefitConfirmed ? (() => {
+      const b = byId(D.BENEFITS, c.benefit);
+      return `<div class="card coral flat" role="status"><p class="demo-flag">Beneficio ficticio · no canjeable</p><h3>${esc(b.partner)}</h3><p>${esc(b.text)}</p>
+        <p class="code" aria-label="Código DEMO guion NO guion CANJEABLE">DEMO-NO-CANJEABLE</p>
+        <p class="micro">Condiciones de muestra: un beneficio por aventura completada, válido el mismo día. <strong>Aviso: este código no tiene validez</strong> y no se transmitió ninguna información al comercio. Alianza propuesta, sujeta a acuerdo.</p></div>`;
+    })() : `<p class="notice warn"><strong>Alianzas propuestas, sujetas a acuerdo.</strong> Elijan un solo beneficio de muestra. Pueden cambiarlo antes de confirmar.</p>
+      ${D.BENEFIT_CATS.map((cat) => {
+        const list = D.BENEFITS.filter((b) => b.cat === cat.id);
+        return `<fieldset><legend style="font-size:1.05rem">${esc(cat.label)}</legend>${radioGroup('benefit', list.map((b) => ({ id: b.id, label: b.partner, hint: b.text })), c.benefit)}</fieldset>`;
+      }).join('')}
+      <button type="button" class="btn coral" data-action="benefit-confirm" ${c.benefit ? '' : 'disabled'}>Confirmar beneficio</button>`);
+    return `<div class="view"><div class="wrap narrow">
+      <p class="eyebrow">${rec.complete ? 'Misión cumplida' : 'Aventura terminada antes de tiempo'}</p>
+      <h1>${rec.complete ? '¡Aventura completa!' : 'Guardamos lo que hicieron'}</h1>
+      <div class="grid g2">
+        <div class="card tint"><h2 style="font-size:1.1rem">Logro narrativo</h2>
+          <p><strong>${rec.complete ? esc(t.badge) : 'Recorrido parcial'}</strong></p>
+          <ul class="checks">${rec.activities.map((id, i) => `<li>${esc(t.items[i])} · ${esc(act(id).name)}</li>`).join('') || '<li>Sin etapas completadas</li>'}</ul></div>
+        <div class="card flat"><h2 style="font-size:1.1rem">Puntos de demostración</h2><p style="font-size:1.6rem;font-weight:800;margin:0">+${pts}</p>
+          <p class="micro">No son crédito, dinero ni se canjean. Están separados de los logros narrativos. La integración con el sistema actual de la cadena es un requisito futuro, no implementado.</p></div>
+      </div>
+      <section class="card" style="margin-top:16px" aria-labelledby="fbT"><h2 id="fbT" style="font-size:1.2rem">¿Cómo la pasaron? <span class="micro">(opcional)</span></h2>
+        <fieldset><legend class="sr-only">Valoración de 1 a 5</legend><div class="stars">${[1, 2, 3, 4, 5].map((n) => `<div class="choice"><input type="radio" name="rating" id="rt-${n}" value="${n}" ${c.rating === n ? 'checked' : ''} data-change="rating"><label for="rt-${n}">${n}<span class="sr-only"> de 5</span></label></div>`).join('')}</div></fieldset>
+        <h3 style="margin-top:12px">Marcar favoritos</h3>
+        ${rec.activities.map((id) => `<div class="checkline"><input type="checkbox" id="fv-${id}" data-change="fav" value="${id}" ${S.favorites.includes(id) ? 'checked' : ''}><label for="fv-${id}">${esc(act(id).name)}</label></div>`).join('') || '<p class="micro">No hay actividades para marcar.</p>'}
+        <div class="btn-row"><button type="button" class="btn secondary" data-action="save-feedback">${c.feedbackSaved ? 'Valoración guardada ✓' : 'Guardar valoración'}</button></div>
+      </section>
+      <section class="card" style="margin-top:16px" aria-labelledby="bnT"><h2 id="bnT" style="font-size:1.2rem">Beneficio para después</h2>${benefitBlock}</section>
+      <section class="card ${S.profile ? 'teal' : ''} flat" style="margin-top:16px">
+        ${S.profile ? `<h2 style="font-size:1.1rem">Guardado en su Cruci Pass ${esc(S.profile.id)}</h2><p>La próxima vez les recomendamos según lo que jugaron y marcaron.</p>
+          <div class="btn-row"><button type="button" class="btn primary" data-go="visita">Planear la próxima visita</button><button type="button" class="btn ghost" data-go="perfil">Ver mi Cruci Pass</button></div>`
+        : `<h2 style="font-size:1.1rem">¿Guardamos esta aventura?</h2><p>Creen su Cruci Pass gratis para recordar lo que jugaron y recibir recomendaciones distintas la próxima vez.</p>
+          <div class="btn-row"><button type="button" class="btn primary" data-go="pass">Crear Cruci Pass gratis</button><button type="button" class="btn ghost" data-go="">Ir al inicio</button></div>`}
+      </section>
+    </div></div>`;
+  }
+
+  /* ---- 10. Perfil, historial y segunda visita ---- */
+  function seedProfile() {
+    S.profile = { id: 'FP-DEMO-0042', alias: 'Familia Demo (ficticia)', contact: 'familia.demo@example.com', promo: false, createdAt: new Date(Date.now() - 864e5 * 20).toISOString() };
+    S.prefs = defaultPrefs();
+    S.history = [{ id: 'AV-1001', date: new Date(Date.now() - 864e5 * 20).toISOString(), theme: 'reino', pkg: 'corta', mode: 'primera',
+      activities: ['autos', 'electronicos', 'r-orden'], paths: [], complete: true, rating: 5, benefit: null, seeded: true }];
+    S.favorites = ['autos'];
+    log('pass_saved', { perfil: S.profile.id, precargado: true });
+  }
+  function viewProfile() {
+    if (!S.profile) {
+      return `<div class="view"><div class="wrap narrow"><p class="eyebrow">Cruci Pass · gratis</p><h1>Todavía no hay un Cruci Pass en este dispositivo</h1>
+        <p>Pueden crear uno gratis con datos de demostración, o cargar un perfil ficticio que ya tiene una visita anterior para mostrar la segunda visita.</p>
+        <div class="btn-row"><button type="button" class="btn primary" data-go="pass">Crear Cruci Pass gratis</button>
+        <button type="button" class="btn secondary" data-action="seed-profile">Cargar perfil ficticio precargado</button></div></div></div>`;
+    }
+    const p = S.profile; const pr = S.prefs || defaultPrefs();
+    const pts = S.history.reduce((a, h) => a + h.activities.length * 10 + (h.complete ? 20 : 0), 0);
+    const badges = [...new Set(S.history.filter((h) => h.complete).map((h) => (D.THEMES[h.theme] || D.THEMES.libre).badge))];
+    return `<div class="view"><div class="wrap">
+      <div class="view-head"><p class="eyebrow">Mi Cruci Pass</p><h1>${esc(p.alias)}</h1><p class="demo-flag">Perfil de demostración · datos ficticios guardados solo en este navegador</p>
+      ${storageOK ? '' : '<p class="notice warn">Este navegador no permite guardar datos: la memoria dura hasta cerrar la pestaña.</p>'}</div>
+      <div class="btn-row" style="margin-bottom:18px"><button type="button" class="btn primary lg" data-go="visita">Nueva visita</button><button type="button" class="btn secondary" data-action="edit-prefs">Editar preferencias</button></div>
+      <div class="grid g2">
+        <div class="card"><h2 style="font-size:1.15rem">Perfil</h2><dl class="kv"><dt>ID</dt><dd class="mono">${esc(p.id)}</dd><dt>Contacto</dt><dd>${esc(p.contact)}</dd><dt>Participantes</dt><dd>${esc(partsText(pr.parts))}</dd></dl>
+          <div class="checkline"><input type="checkbox" id="promo-toggle" data-change="promo" ${p.promo ? 'checked' : ''}><label for="promo-toggle">Recibir novedades y promociones (opcional)</label></div>
+          <p class="micro">Las comunicaciones de cuenta y compra van aparte. En la demo no se envía nada.</p></div>
+        <div class="card"><h2 style="font-size:1.15rem">Preferencias</h2>${prefsChips(pr)}
+          <h3 style="margin-top:8px">Favoritos</h3>${S.favorites.length ? `<ul class="clean">${S.favorites.map((id) => `<li class="counter-row"><span>${esc(act(id).name)}</span><button type="button" class="btn ghost sm" data-action="unfav" data-id="${id}">Quitar</button></li>`).join('')}</ul>` : '<p class="micro">Sin favoritos todavía.</p>'}</div>
+        <div class="card tint"><h2 style="font-size:1.15rem">Logros narrativos</h2>${badges.length ? `<div class="pills">${badges.map((b) => `<span class="pill">${esc(b)}</span>`).join('')}</div>` : '<p class="micro">Completen una aventura para sumar su primer logro.</p>'}</div>
+        <div class="card flat"><h2 style="font-size:1.15rem">Puntos de demostración</h2><p style="font-size:1.5rem;font-weight:800;margin:0">${pts}</p><p class="micro">No son crédito ni moneda. Integración con el sistema actual: requisito futuro.</p></div>
+      </div>
+      <section style="margin-top:22px" aria-labelledby="histT"><h2 id="histT">Historial</h2>
+        ${S.history.length ? `<ul class="clean grid">${S.history.map((h) => `<li class="card flat"><strong>${esc((D.THEMES[h.theme] || D.THEMES.libre).name)}</strong> · ${esc(pkg(h.pkg).name)} · ${esc(fmtDate(h.date))}${h.seeded ? ' <span class="pill gray">visita precargada</span>' : ''}
+          <p style="margin:.4em 0">${h.activities.map((id) => esc(act(id).name)).join(' → ') || 'Sin etapas completadas'}</p>
+          <p class="micro">${h.complete ? 'Completa' : 'Parcial'}${h.rating ? ` · Valoración: ${h.rating}/5` : ''}${h.benefit ? ' · Beneficio demo elegido' : ''}${h.mode && h.mode !== 'primera' ? ' · Modo ' + esc(modeLabel(h.mode)) : ''}</p></li>`).join('')}</ul>
+          <button type="button" class="btn danger sm" data-action="clear-history">Borrar historial</button>` : '<p class="empty">Sin aventuras guardadas.</p>'}
+      </section>
+      <hr class="sep"><button type="button" class="btn danger" data-action="reset-demo">Borrar datos de demostración</button>
+    </div></div>`;
+  }
+
+  function viewReturn() {
+    if (!S.profile) return viewProfile();
+    const v = S.visit || (S.visit = { parts: JSON.parse(JSON.stringify((S.prefs || defaultPrefs()).parts)), mode: 'combinar', started: false });
+    const prefs = Object.assign({}, S.prefs || defaultPrefs(), { parts: v.parts });
+    const sug = suggestPackage(prefs);
+    const fake = { path: [], pkg: sug ? sug.id : 'completa', theme: prefs.theme, parts: v.parts, prefs, mode: v.mode, unavailable: [], excluded: [], extrasAccepted: [] };
+    const o1 = mainOptions(0, fake);
+    const last = S.history[0];
+    const lastNames = last ? last.activities.filter((id) => !id.startsWith('r-')).map((id) => act(id).name) : [];
+    const rec = o1.length ? o1.map((o) => `<li><strong>${esc(o.x.name)}</strong> — ${esc(o.why.length ? o.why.join('; ') : 'encaja con el grupo y el paquete')}.</li>`).join('') : '<li>No hay opciones para la primera etapa con este grupo. Ajusten participantes o pidan ayuda.</li>';
+    return `<div class="view"><div class="wrap narrow">
+      <div class="view-head">${backBtn('perfil', 'Mi Cruci Pass')}<p class="eyebrow">Segunda visita</p><h1>¡Hola de nuevo!</h1>
+      <p class="lead">${last ? `La última vez jugaron ${esc(lastNames.join(' y ') || 'un recorrido')}${S.favorites.length ? ` y marcaron como favorito ${esc(S.favorites.map((id) => act(id).name).join(', '))}` : ''}.` : 'Todavía no tienen visitas guardadas.'}</p></div>
+      <fieldset><legend>¿Quiénes vienen hoy?</legend>
+        ${D.RANGES.map((r) => `<div class="counter-row"><span id="vl-${r.id}">${esc(r.label)}</span><div class="counter" role="group" aria-labelledby="vl-${r.id}">
+          <button type="button" data-action="vcnt" data-id="${r.id}" data-d="-1" aria-label="Quitar uno: ${esc(r.label)}">−</button><output>${v.parts[r.id] || 0}</output>
+          <button type="button" data-action="vcnt" data-id="${r.id}" data-d="1" aria-label="Sumar uno: ${esc(r.label)}">+</button></div></div>`).join('')}
+      </fieldset>
+      <fieldset><legend>¿Qué tienen ganas de hacer?</legend>
+        ${radioGroup('vmode', [{ id: 'descubrir', label: 'Descubrir', hint: 'Priorizar lo que todavía no probaron' }, { id: 'repetir', label: 'Repetir favoritos', hint: 'Volver a lo que más les gustó' }, { id: 'combinar', label: 'Combinar', hint: 'Un favorito y algo nuevo' }], v.mode)}
+      </fieldset>
+      <div class="card tint" aria-live="polite"><h2 style="font-size:1.1rem">Para arrancar les proponemos</h2><ul>${rec}</ul>
+        <p class="micro">Recomendación determinista según historial, favoritos y preferencias (sin IA real). Los favoritos no se excluyen.</p></div>
+      <p style="margin-top:14px">Preferencias guardadas: </p>${prefsChips(prefs)}
+      <div class="btn-row" style="margin-top:14px"><button type="button" class="btn primary lg" data-action="return-start">Usar mis preferencias y ver paquetes</button>
+        <button type="button" class="btn secondary" data-action="return-edit">Cambiar preferencias</button></div>
+    </div></div>`;
+  }
+
+  /* ---- 11. Código Cruci ---- */
+  function viewCruci() {
+    const C = D.CRUCI_CASE; const st = S.cruci;
+    const roles = [{ id: 'observar', label: 'Observar', hint: 'Mira los registros' }, { id: 'descifrar', label: 'Descifrar', hint: 'Interpreta mensajes' }, { id: 'organizar', label: 'Organizar', hint: 'Ordena horarios y datos' }];
+    const colors = { Azul: '#3D7BF5', Rojo: '#E5484D', Verde: '#30A46C', Amarillo: '#F5D90A', Gris: '#9BA1A6', Blanco: '#FFFFFF' };
+    return `<div class="cruci-wrap"><div class="view"><div class="wrap">
+      <p class="eyebrow">Para adolescentes de 15 a 18 y personas adultas</p>
+      <h1>Código Cruci</h1>
+      <p class="lead">Casos cooperativos para resolver en equipo. Cada persona toma un rol y nadie resuelve solo.</p>
+      <p class="notice warn">Caso de ejemplo de la propuesta. <strong>No es una sala de escape construida ni reservable.</strong> Resolver un caso no habilita ni reemplaza las condiciones de los juegos físicos. Los casos se pagarían aparte; Cruci Pass sigue siendo gratis.</p>
+      <div class="card" style="margin-top:18px"><p class="role-tag">Expediente ficticio</p><h2>${esc(C.title)}</h2><p>${esc(C.intro)}</p></div>
+      <fieldset style="margin-top:18px"><legend>¿Qué rol tomás?</legend><p class="micro">Cada integrante puede elegir uno. Tu pista se destaca.</p>${radioGroup('crole', roles, st.role)}</fieldset>
+      <h2 style="margin-top:8px">Pistas</h2>
+      <div class="grid g3">${C.clues.map((c) => `<div class="card" style="${st.role === c.role ? 'border-color:#BFE3FF;box-shadow:inset 0 0 0 2px #BFE3FF' : ''}"><p class="role-tag">Rol: ${esc(c.role)}${st.role === c.role ? ' · tu pista' : ''}</p><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>`).join('')}</div>
+      <h2 style="margin-top:24px">El archivero</h2>
+      <fieldset><legend class="sr-only">¿En qué cajón está la carpeta?</legend>
+        <div class="cabinet">${C.drawers.map((d) => `<div class="drawer"><input type="radio" name="drawer" id="dw-${d.n}" value="${d.n}" ${st.pick === d.n ? 'checked' : ''} data-change="drawer"><label for="dw-${d.n}">Cajón ${d.n}<small>${d.color} · ${d.row}</small><span class="sw" style="background:${colors[d.color]}" aria-hidden="true"></span></label></div>`).join('')}</div></fieldset>
+      ${st.hints ? `<div class="card" style="margin-top:12px"><h3>Pistas progresivas</h3><ol>${C.hints.slice(0, st.hints).map((h) => `<li>${esc(h)}</li>`).join('')}</ol></div>` : ''}
+      <div aria-live="polite">${st.solved ? `<div class="notice" style="margin-top:12px"><strong>¡Caso resuelto! Cajón 3, verde.</strong> ${esc(C.explain)}</div>` : (st.msg ? `<p class="notice warn" style="margin-top:12px">${esc(st.msg)}</p>` : '')}</div>
+      <div class="btn-row" style="margin-top:14px">
+        ${st.solved ? '' : `<button type="button" class="btn teal" data-action="cruci-check" ${st.pick ? '' : 'disabled'}>Presentar respuesta</button>
+        <button type="button" class="btn secondary" data-action="cruci-hint" ${st.hints >= C.hints.length ? 'disabled' : ''}>Pedir pista (${st.hints}/${C.hints.length})</button>`}
+        <button type="button" class="btn secondary" data-action="cruci-reset">Reiniciar caso</button></div>
+      <p class="micro" style="margin-top:10px">Las pistas no tienen costo ni penalización.</p>
+    </div></div></div>`;
+  }
+
+  /* ---- Estoy en el local ---- */
+  function viewLocal() {
+    return `<div class="view"><div class="wrap">
+      <h1>Estoy en el local</h1><p class="lead">¿Qué necesitan ahora?</p>
+      ${S.ctxSector ? `<p class="notice">Ubicación indicada: <strong>${esc(S.ctxSector)}</strong>. El QR solo indica dónde están; no prueba que jugaron.</p>` : ''}
+      <div class="grid g2">
+        ${S.adv ? '<div class="card"><h2 style="font-size:1.15rem">Seguir mi aventura</h2><p>Retomen la guía donde la dejaron.</p><button type="button" class="btn primary" data-go="guia">Abrir la guía</button></div>' : ''}
+        <div class="card"><h2 style="font-size:1.15rem">Armar una aventura ahora</h2><p>Dos minutos y arrancan.</p><button type="button" class="btn primary" data-go="armar">Armar mi aventura</button></div>
+        <div class="card coral flat"><h2 style="font-size:1.15rem">Pedir ayuda al personal</h2><p>Directo al personal, sin chat.</p><button type="button" class="btn coral" data-action="help">Pedir ayuda al personal</button></div>
+        <div class="card flat"><h2 style="font-size:1.15rem">Escanear el QR del sector</h2><p class="micro">Simulado. Sin cámara ni GPS.</p><button type="button" class="btn secondary" data-action="sim-qr-local">Simular escaneo de QR</button></div>
+        <div class="card flat"><h2 style="font-size:1.15rem">Código Cruci</h2><p>Casos para adolescentes y personas adultas.</p><button type="button" class="btn secondary" data-go="codigo-cruci">Ver el caso de ejemplo</button></div>
+      </div></div></div>`;
+  }
+
+  /* ---- Eventos demo ---- */
+  function viewEvents() {
+    const names = ['landing_view', 'config_start', 'config_complete', 'pass_saved', 'demo_purchase', 'activity_selected', 'staff_request', 'staff_accepted', 'visit_complete', 'feedback_saved', 'demo_benefit_selected', 'return_visit_start'];
+    const count = (n) => S.events.filter((e) => e.name === n).length;
+    return `<div class="view"><div class="wrap">
+      <h1>Eventos de la demo</h1><p class="lead">Registro local de esta sesión de demostración, para explicar el recorrido. Sin analítica externa y sin datos históricos.</p>
+      <p class="demo-flag">Solo en este navegador y en la consola</p>
+      <h2 style="margin-top:18px;font-size:1.2rem">Recorrido (cantidades registradas en esta demo)</h2>
+      <ol class="grid g3" style="padding-left:1.2em">${names.map((n) => `<li><span class="mono">${n}</span>: <strong>${count(n)}</strong></li>`).join('')}</ol>
+      <h2 style="margin-top:18px;font-size:1.2rem">Últimos eventos</h2>
+      ${S.events.length ? `<div style="overflow-x:auto"><table class="events"><thead><tr><th scope="col">Hora</th><th scope="col">Evento</th><th scope="col">Detalle</th></tr></thead><tbody>
+      ${S.events.slice(0, 80).map((e) => `<tr><td>${esc(fmtDate(e.t))}</td><td class="mono">${esc(e.name)}</td><td class="mono">${esc(JSON.stringify(e.data))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Todavía no hay eventos.</p>'}
+      <div class="btn-row" style="margin-top:14px"><button type="button" class="btn ghost" data-action="clear-events">Vaciar eventos</button></div>
+    </div></div>`;
+  }
+
+  /* ================= ACCIONES ================= */
+  const actions = {
+    'landing-path': (el) => { landingPath = +el.dataset.id; rerender(); },
+    'reset-demo': () => openModal({
+      title: 'Reiniciar la demostración',
+      body: '<p>Se borran el perfil ficticio, el historial, los pedidos de ayuda y los eventos guardados en este navegador.</p>',
+      actions: [{ label: 'Borrar datos de demostración', cls: 'danger', fn: () => { try { localStorage.removeItem(KEY); } catch (e) { /* noop */ } S = defaults(); memCopy = null; landingPath = null; landingLogged = false; go(''); toast('Demo reiniciada.'); } }, { label: 'Cancelar', cls: 'ghost' }]
+    }),
+    /* configurador */
+    cnt: (el) => { const d = S.draft; const k = el.dataset.id; d.parts[k] = Math.max(0, Math.min(9, (d.parts[k] || 0) + +el.dataset.d)); save(); rerender(); },
+    'cfg-back': () => { const d = S.draft; if (d.i === 0) { go(''); } else { d.i--; save(); render(); } },
+    'cfg-next': () => { const d = S.draft; if (d.i < CFG_STEPS.length - 1) { d.i++; save(); render(); } else finishConfig(); },
+    'cfg-use-prev': () => { finishConfig(); },
+    /* paquetes */
+    'pick-pkg': (el) => {
+      S.plan = { pkg: el.dataset.id, theme: S.prefs.theme || 'libre', parts: S.prefs.parts, extras: [], purchased: false, mode: S.visit && S.visit.started ? S.visit.mode : 'primera' };
+      save(); go(S.profile ? 'resumen' : 'pass');
+    },
+    'create-pass': (el) => { const promo = document.getElementById('pf-promo'); createProfile(promo && promo.checked); toast('Cruci Pass creado (demo, gratis).'); go(el.dataset.next || 'perfil'); },
+    buy: () => { S.plan.purchased = true; S.plan.purchaseId = 'DEMO-' + rand4(); log('demo_purchase', { compra: S.plan.purchaseId, paquete: S.plan.pkg, total_ficticio: planTotal(S.plan) }); rerender(); const h = app.querySelector('.card.teal h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } },
+    'start-adventure': () => startAdventure(),
+    /* guía */
+    choose: (el) => {
+      const a = S.adv; const id = el.dataset.id; const x = act(id);
+      if (a.step < 2 && !x.packages.includes(a.pkg) && !a.extrasAccepted.includes(id)) return actions.extra(el);
+      const offered = mainOptions(a.step, a).map((o) => o.x.id);
+      a.path[a.step] = { step: a.step, offered, chosen: id, validated: false };
+      a.path.length = a.step + 1;
+      a.status = 'playing'; a.notice = null; a.showOthers = false; a.riddlePick = null; a.riddleHints = 0; a.riddleMsg = null;
+      log('activity_selected', { etapa: a.step + 1, eligida: id, ofrecidas: offered });
+      render();
+    },
+    played: (el) => { const a = S.adv; const id = el.dataset.id; if (!S.playedBefore.includes(id)) S.playedBefore.push(id); a.excluded.push(id); a.notice = `Anotamos que ya jugaron ${act(id).name}. Les mostramos otra opción.`; save(); render(); },
+    notint: (el) => { const a = S.adv; a.excluded.push(el.dataset.id); a.notice = `Listo, no les volvemos a proponer ${act(el.dataset.id).name} en esta aventura.`; save(); render(); },
+    restore: (el) => { const a = S.adv; a.excluded = a.excluded.filter((x) => x !== el.dataset.id); save(); rerender(); },
+    'restore-all': () => { S.adv.excluded = []; S.adv.notice = null; save(); render(); },
+    'toggle-others': () => { S.adv.showOthers = !S.adv.showOthers; save(); rerender(); },
+    extra: (el) => {
+      const id = el.dataset.id; const x = act(id); const a = S.adv;
+      openModal({
+        title: 'Esta actividad no está incluida en su paquete',
+        body: `<p><strong>${esc(x.name)}</strong> no forma parte de ${esc(pkg(a.pkg).name)}. Sumarla tendría un adicional de <strong>${money(x.extra)}</strong> <span class="fict">Valor ficticio de demostración</span>.</p><p class="micro">No se cobra nada sin su aceptación. En la demo, el adicional solo se suma al resumen.</p>`,
+        actions: [
+          { label: 'Aceptar adicional y elegirla', cls: 'primary', fn: () => { a.extrasAccepted.push(id); if (S.plan) { S.plan.extras = S.plan.extras || []; S.plan.extras.push(id); } const fakeEl = { dataset: { id } }; actions.choose(fakeEl); toast('Adicional aceptado (simulado).'); } },
+          { label: 'Elegir otra incluida', cls: 'secondary' }
+        ]
+      });
+    },
+    validate: () => { const a = S.adv; a.path[a.step].validated = true; a.status = 'validated'; save(); render(); },
+    'mark-unavailable': () => {
+      const a = S.adv; const id = a.path[a.step].chosen; a.unavailable.push(id); a.path.length = a.step; a.status = 'choosing';
+      a.notice = `${act(id).name} figura como no disponible en este momento (simulado). Elijan otra opción o pidan ayuda al personal.`; save(); render();
+    },
+    rechoose: () => { const a = S.adv; a.path.length = a.step; a.status = 'choosing'; save(); render(); },
+    'next-step': () => { const a = S.adv; a.step++; a.status = 'choosing'; a.notice = null; a.showOthers = false; save(); render(); },
+    'guide-back': () => {
+      const a = S.adv;
+      if (a.status === 'playing' || a.status === 'validated') { a.path.length = a.step; a.status = 'choosing'; }
+      else if (a.step > 0) { a.step--; a.path.length = a.step; a.status = 'choosing'; }
+      a.notice = null; save(); render();
+    },
+    pause: () => { const a = S.adv; a.prevStatus = a.status; a.status = 'paused'; save(); render(); toast('Aventura en pausa.'); },
+    resume: () => { const a = S.adv; a.status = a.prevStatus || 'choosing'; save(); render(); },
+    'end-adv': () => openModal({
+      title: '¿Terminar la aventura ahora?', body: '<p>Guardamos lo que completaron hasta acá. Si algo no funcionó, pueden pedir ayuda al personal antes de terminar.</p>',
+      actions: [{ label: 'Terminar y guardar', cls: 'danger', fn: finishAdventure }, { label: 'Seguir jugando', cls: 'primary' }]
+    }),
+    finish: () => finishAdventure(),
+    'riddle-check': () => {
+      const a = S.adv; const r = act(a.path[a.step].chosen);
+      if (a.riddlePick == null) { a.riddleMsg = 'Elijan una respuesta antes de comprobar.'; }
+      else if (a.riddlePick === r.answer) { a.path[a.step].validated = true; a.status = 'validated'; a.riddleMsg = null; save(); render(); return; }
+      else a.riddleMsg = 'Todavía no. Prueben de nuevo o pidan una pista.';
+      save(); rerender();
+    },
+    'riddle-hint': () => { const a = S.adv; a.riddleHints++; save(); rerender(); },
+    /* ayuda */
+    help: () => { const r = route(); S.helpFrom = r === 'ayuda' ? S.helpFrom : (r || 'local'); save(); go('ayuda'); },
+    'sim-qr': () => { const s = 'Sector de demostración B (QR simulado)'; S.helpDraft.sector = s; S.ctxSector = s; save(); rerender(); toast('QR simulado: Sector de demostración B.'); },
+    'sim-qr-local': () => { S.ctxSector = 'Sector de demostración B (QR simulado)'; save(); render(); toast('QR simulado: Sector de demostración B.'); },
+    'help-confirm-loc': () => { if (!S.helpDraft.sector) return; S.helpDraft.stage = 1; save(); render(); },
+    'help-change-loc': () => { S.helpDraft.stage = 0; save(); render(); },
+    'help-send': () => {
+      const h = S.helpDraft; if (!h.sector || !h.reason) return;
+      S.reqSeq = (S.reqSeq || 0) + 1;
+      const id = 'AY-' + String(S.reqSeq).padStart(3, '0');
+      const now = new Date().toISOString();
+      S.requests.unshift({ id, sector: h.sector, reason: h.reason, comment: (h.comment || '').slice(0, 200), status: 'pendiente', createdAt: now, adv: S.adv ? S.adv.id : null, log: [{ t: now, what: 'Pedido recibido' }] });
+      S.activeReq = id; S.helpDraft = null;
+      log('staff_request', { pedido: id, sector: h.sector, motivo: h.reason });
+      render(); toast('Pedido enviado. Queda pendiente hasta que el personal lo acepte.');
+    },
+    'help-update-loc': () => { const r = S.requests.find((q) => q.id === S.activeReq); const v = document.getElementById('upd-sector').value; if (r && v !== r.sector) { r.sector = v; r.log.push({ t: new Date().toISOString(), what: 'Ubicación actualizada: ' + v }); save(); rerender(); toast('Ubicación actualizada.'); } },
+    'help-cancel': () => openModal({
+      title: '¿Cancelar el pedido?', body: '<p>El personal ya no lo verá como pendiente.</p>',
+      actions: [{ label: 'Cancelar pedido', cls: 'danger', fn: () => { reqUpdate(S.activeReq, 'cancelada', 'Cancelado por el visitante'); save(); render(); } }, { label: 'Mantener pedido', cls: 'primary' }]
+    }),
+    'help-done': () => { S.activeReq = null; const back = S.helpFrom || 'local'; S.helpFrom = null; save(); go(back); },
+    'staff-accept': (el) => { reqUpdate(el.dataset.id, 'asignada', 'Aceptado por personal (demo)'); log('staff_accepted', { pedido: el.dataset.id }); rerender(); },
+    'staff-start': (el) => { reqUpdate(el.dataset.id, 'en_atencion', 'Atención iniciada'); save(); rerender(); },
+    'staff-resolve': (el) => { reqUpdate(el.dataset.id, 'resuelta', 'Resuelto'); save(); rerender(); },
+    /* cierre */
+    'save-feedback': () => {
+      const c = S.closing; const rec = S.history.find((h) => h.id === c.recId);
+      rec.rating = c.rating; c.feedbackSaved = true;
+      log('feedback_saved', { aventura: rec.id, valoracion: c.rating, favoritos: S.favorites.slice() });
+      rerender(); toast('Valoración guardada.');
+    },
+    'benefit-confirm': () => {
+      const c = S.closing; if (!c.benefit) return;
+      c.benefitConfirmed = true; const rec = S.history.find((h) => h.id === c.recId); rec.benefit = c.benefit;
+      log('demo_benefit_selected', { beneficio: c.benefit, codigo: 'DEMO-NO-CANJEABLE' }); rerender();
+    },
+    /* perfil */
+    'seed-profile': () => { seedProfile(); render(); toast('Perfil ficticio cargado con una visita anterior.'); },
+    'edit-prefs': () => { S.draft = null; save(); go('armar'); },
+    unfav: (el) => { S.favorites = S.favorites.filter((x) => x !== el.dataset.id); save(); rerender(); },
+    'clear-history': () => openModal({
+      title: 'Borrar historial', body: '<p>Se borran las aventuras guardadas y lo marcado como “ya lo jugué”. Los favoritos y preferencias se mantienen; pueden quitarlos aparte.</p>',
+      actions: [{ label: 'Borrar historial', cls: 'danger', fn: () => { S.history = []; S.playedBefore = []; S.closing = null; save(); render(); toast('Historial borrado.'); } }, { label: 'Cancelar', cls: 'ghost' }]
+    }),
+    vcnt: (el) => { const v = S.visit; const k = el.dataset.id; v.parts[k] = Math.max(0, Math.min(9, (v.parts[k] || 0) + +el.dataset.d)); save(); rerender(); },
+    'return-start': () => {
+      const v = S.visit; if (partsCount(v.parts) === 0) { toast('Sumen al menos una persona.'); return; }
+      v.started = true; S.prefs = Object.assign({}, S.prefs || defaultPrefs(), { parts: v.parts });
+      log('return_visit_start', { modo: v.mode, participantes: partsText(v.parts) }); go('comparar');
+    },
+    'return-edit': () => { const v = S.visit; v.started = true; S.prefs = Object.assign({}, S.prefs || defaultPrefs(), { parts: v.parts }); log('return_visit_start', { modo: v.mode, cambiaPreferencias: true }); S.draft = null; save(); go('armar'); },
+    /* cruci */
+    'cruci-check': () => {
+      const st = S.cruci; if (!st.pick) return;
+      if (st.pick === D.CRUCI_CASE.answer) { st.solved = true; st.msg = null; }
+      else st.msg = `El cajón ${st.pick} no cierra con todas las pistas. Revisen de nuevo; pueden pedir una pista sin costo.`;
+      save(); rerender();
+    },
+    'cruci-hint': () => { S.cruci.hints++; save(); rerender(); },
+    'cruci-reset': () => { S.cruci = { role: null, hints: 0, solved: false, pick: null, msg: null }; save(); render(); },
+    'clear-events': () => { S.events = []; save(); rerender(); }
+  };
+
+  const changes = {
+    'parts-ns': (el) => { S.draft.parts.ns = el.checked; },
+    time: (el) => { S.draft.time = el.value; },
+    budget: (el) => { S.draft.budget = el.value; },
+    theme: (el) => { S.draft.theme = el.value; },
+    interest: (el) => { const d = S.draft; d.interests = d.interests.filter((x) => x !== el.value); if (el.checked) d.interests.push(el.value); },
+    'interest-ns': (el) => { if (el.checked) S.draft.interests = []; },
+    riddle: (el) => { S.adv.riddlePick = +el.value; S.adv.riddleMsg = null; return 'noRender'; },
+    sector: (el) => { S.helpDraft.sector = el.value; },
+    reason: (el) => { S.helpDraft.reason = el.value; },
+    'help-comment': (el) => { S.helpDraft.comment = el.value.slice(0, 200); return 'noRender'; },
+    rating: (el) => { S.closing.rating = +el.value; S.closing.feedbackSaved = false; },
+    fav: (el) => { S.favorites = S.favorites.filter((x) => x !== el.value); if (el.checked) S.favorites.push(el.value); S.closing.feedbackSaved = false; },
+    benefit: (el) => { S.closing.benefit = el.value; },
+    promo: (el) => { S.profile.promo = el.checked; toast(el.checked ? 'Promociones activadas (demo, no se envía nada).' : 'Promociones desactivadas.'); return 'noRender'; },
+    vmode: (el) => { S.visit.mode = el.value; },
+    crole: (el) => { S.cruci.role = el.value; },
+    drawer: (el) => { S.cruci.pick = +el.value; S.cruci.msg = null; }
+  };
+
+  document.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-go]');
+    if (g && !g.disabled) { e.preventDefault(); go(g.dataset.go); return; }
+    const a = e.target.closest('[data-action]');
+    if (a && !a.disabled && actions[a.dataset.action]) { e.preventDefault(); actions[a.dataset.action](a, e); save(); }
+  });
+  function onChange(e) {
+    const el = e.target.closest('[data-change]'); if (!el) return;
+    const fn = changes[el.dataset.change]; if (!fn) return;
+    const res = fn(el); save();
+    if (res !== 'noRender' && e.type === 'change') rerender();
+  }
+  document.addEventListener('change', onChange);
+  document.addEventListener('input', (e) => { const el = e.target.closest('[data-change="help-comment"]'); if (el) onChange(e); });
+
+  document.getElementById('navToggle').addEventListener('click', function () {
+    const nav = document.getElementById('mainnav'); const open = !nav.classList.contains('open');
+    nav.classList.toggle('open', open); this.setAttribute('aria-expanded', String(open));
+  });
+  window.addEventListener('hashchange', () => render());
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY) return;
+    S = load();
+    if (['personal', 'ayuda', 'guia', 'eventos', 'perfil'].includes(route()) && !modalRoot.firstChild) rerender();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
